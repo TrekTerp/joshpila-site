@@ -103,7 +103,7 @@ function Orrery({ quiet }: { quiet: boolean }) {
     if (item.id === "cocktails") cabinetTransition.prepare();
   };
   const clearSelection = () => setSelected(null);
-  const navigateToWorld = (item: Artifact) => {
+  const navigateToWorld = (item: Artifact, destination?: string) => {
     if (departing) return;
     setSelected(item);
     if (item.id === "cocktails") cabinetTransition.prepare();
@@ -112,7 +112,7 @@ function Orrery({ quiet }: { quiet: boolean }) {
       setCapturingCabinet(true);
       return;
     }
-    const href = artifactHref(item);
+    const href = destination ?? artifactHref(item);
     const navigate = () => {
       // Preserve the departing selection for browser Back as well as return links.
       const returnUrl = new URL(window.location.href);

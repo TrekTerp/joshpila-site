@@ -37,6 +37,8 @@
 .orrery-world-detail h2 { margin: 0 0 8px; font: 400 clamp(1.4rem, 2.1vw, 2.2rem)/1 Baskerville, "Iowan Old Style", "Palatino Linotype", serif; }
 .orrery-world-detail > p:not(:first-child) { margin: 0; color: #c0d0d4; font-size: 1rem; line-height: 1.52; }
 .orrery-world-detail a { display: inline-block; margin-top: 13px; border-bottom: 1px solid #d9a45c; padding: 4px 0; color: #f0d3a0; font-size: .82rem; font-weight: 700; }
+.orrery-collection-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.orrery-world-detail .orrery-collection-links a { margin-top: 4px; color: #c0d0d4; border-color: #6ea8b75c; }
 .orrery-world-detail small { display: block; margin-top: 9px; color: #78919a; font-size: .72rem; }
 .orrery-detail-close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: #91aab1; cursor: pointer; font: 300 1.6rem/1 system-ui, sans-serif; }
 .orrery-detail-close:hover, .orrery-detail-close:focus-visible { color: #fff4de; background: #d9a45c16; }

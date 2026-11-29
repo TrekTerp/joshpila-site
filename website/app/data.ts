@@ -9,6 +9,7 @@ export type Artifact = {
   routes: string[];
   questions: string[];
   href?: string;
+  collections?: { label: string; href: string }[];
 };
 
 export const artifacts: Artifact[] = [
@@ -82,14 +83,18 @@ export const artifacts: Artifact[] = [
   {
     id: "games",
     short: "Games",
-    title: "Retro Disk Box",
-    eyebrow: "Classic games",
-    description: "The games I grew up with, rebuilt for the browser with new looks and modes.",
-    status: "Open the box and pick a game",
+    title: "Games Room",
+    eyebrow: "Computer classics & tabletop games",
+    description: "Open a box of computer classics or pull up a chair for cards.",
+    status: "Two collections to play in your browser",
     accent: "#9bdf83",
-    routes: ["Open Retro Disk Box"],
+    routes: ["Retro Disk Box", "Board & Card Games"],
+    collections: [
+      { label: "Retro Disk Box", href: "/games/" },
+      { label: "Board & Card Games", href: "/games/tabletop/" },
+    ],
     questions: ["useful", "pattern"],
-    href: "https://www.joshpila.com/games/",
+    href: "/games/room/",
   },
 ];
 

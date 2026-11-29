@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import * as THREE from "three";
 import { artifacts, artifactHref, originArtifact, type Artifact } from "./data";
 import type { PlanetDepartureFrame } from "./cabinet-transition";
@@ -12,7 +12,7 @@ type OrrerySceneProps = {
   quiet: boolean;
   onSelect: (item: Artifact) => void;
   onClear: () => void;
-  onNavigate: (item: Artifact) => void;
+  onNavigate: (item: Artifact, destination?: string) => void;
   transitionActive?: boolean;
   onDepartureFrame?: (frame: PlanetDepartureFrame) => void;
 };
@@ -1338,6 +1338,12 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
     ? originArtifact
     : artifacts.find((item) => item.id === selectedId) ?? artifacts[0];
 
+  function followLink(event: MouseEvent<HTMLAnchorElement>, item: Artifact, destination?: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onNavigate(item, destination);
+  }
+
   return (
     <div className="orrery-scene" ref={mountRef} role="group" aria-label={`${artifacts.length} moving subject worlds orbiting a central star`}>
       <div className="orrery-world-labels">
@@ -1380,11 +1386,7 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
             ref={(node) => { ringLabelRefs.current[index] = node; }}
             className={selectedId === item.id ? "selected" : ""}
             href={artifactHref(item)}
-            onClick={(event) => {
-              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              onNavigate(item);
-            }}
+            onClick={(event) => followLink(event, item)}
             onMouseEnter={() => { hoveredRef.current = item.id; }}
             onMouseLeave={() => { hoveredRef.current = null; }}
             onFocus={() => { hoveredRef.current = item.id; }}
@@ -1404,13 +1406,15 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
           <p>{selectedArtifact.description}</p>
           <a
             href={artifactHref(selectedArtifact)}
-            onClick={(event) => {
-              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              onNavigate(selectedArtifact);
-            }}
-          >Open {selectedArtifact.short}</a>
-          <small>{selectedArtifact.status}</small>
+            onClick={(event) => followLink(event, selectedArtifact)}
+          >Open {selectedArtifact.collections ? selectedArtifact.title : selectedArtifact.short}</a>
+          {selectedArtifact.collections ? (
+            <nav className="orrery-collection-links" aria-label="Game collections">
+              {selectedArtifact.collections.map(({ label, href }) => (
+                <a key={href} href={href} onClick={(event) => followLink(event, selectedArtifact, href)}>{label}</a>
+              ))}
+            </nav>
+          ) : <small>{selectedArtifact.status}</small>}
         </aside>
       </>}
     </div>

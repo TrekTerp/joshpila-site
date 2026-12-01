@@ -6,6 +6,7 @@ import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState
 import { artifactPages, artifactHref, type Artifact } from "./data";
 import { useCabinetTransition } from "./cabinet-transition";
 import { BrandMark } from "./brand-mark";
+import { WorkshopLanding } from "./workshop-landing";
 import { AstronomyLanding } from "./sky-landing";
 import { OriginArticle, PatternsArticle } from "./content-rooms";
 import { RouteArrow } from "./route-arrow";
@@ -183,7 +184,7 @@ export function ArtifactPage({ id }: { id: string }) {
     <main className={`artifact-page artifact-${id}`}>
       <a className="room-skip-link" href="#room-content">Skip to content</a>
       <ArtifactNavigation currentId={id} />
-      {id === "origin" ? <OriginArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "patterns" ? <PatternsArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "sky" ? <div id="room-content" tabIndex={-1}><AstronomyLanding /></div> : id === "writing" ? (
+      {id === "origin" ? <OriginArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "patterns" ? <PatternsArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "workshop" ? <WorkshopLanding returnLink={<ReturnToOrrery item={item} />} /> : id === "sky" ? <div id="room-content" tabIndex={-1}><AstronomyLanding /></div> : id === "writing" ? (
         <article className="writing-entry" id="room-content" tabIndex={-1}>
           <p className="article-kicker">{item.eyebrow}</p>
           <h1>{item.title}</h1>
@@ -195,33 +196,8 @@ export function ArtifactPage({ id }: { id: string }) {
         <article className="artifact-entry-shell" id="room-content" tabIndex={-1} style={{ "--entry-accent": item.accent } as React.CSSProperties}>
           <section className="artifact-entry-lead">
             <div><p>{item.eyebrow}</p><h1>{item.title}</h1></div>
-            <div><p>{item.description}</p>{id !== "origin" && id !== "workshop" && <span>{item.status}</span>}</div>
+            <div><p>{item.description}</p><span>{item.status}</span></div>
           </section>
-          {id === "workshop" && (
-            <>
-              <section className="artifact-entry-body" aria-labelledby="image-size-fitter-title">
-                <h2 id="image-size-fitter-title" className="font-serif text-3xl">Image Size Fitter</h2>
-                <div className="space-y-4">
-                  <p>Fit an image under a file-size limit or remove its background and save a transparent cutout. Your photos stay on your device.</p>
-                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/image-size-fitter/">Open Image Size Fitter</a></p>
-                </div>
-              </section>
-              <section className="artifact-entry-body" aria-labelledby="wayframe-title">
-                <h2 id="wayframe-title" className="font-serif text-3xl">Wayframe</h2>
-                <div className="space-y-4">
-                  <p>Turn a walk or site visit into a photo map or field report. Group photos by stop, mark where you stood and what you photographed, and export a numbered PDF.</p>
-                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/wayframe/wayframe-personal.html">Open Wayframe</a></p>
-                </div>
-              </section>
-              <section className="artifact-entry-body" aria-labelledby="pdf-workbench-title">
-                <h2 id="pdf-workbench-title" className="font-serif text-3xl">PDF Workbench</h2>
-                <div className="space-y-4">
-                  <p>Combine PDFs, rearrange pages, add notes, and edit supported text. Your files stay on your device.</p>
-                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/pdf-workbench/PDF-Workbench.html">Open PDF Workbench</a></p>
-                </div>
-              </section>
-            </>
-          )}
           <ReturnToOrrery item={item} />
         </article>
       )}

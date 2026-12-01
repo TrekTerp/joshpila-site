@@ -1,0 +1,65 @@
+.artifact-page.artifact-workshop {
+  --room-muted: #62594f;
+  --workshop-ink: #302831;
+  --workshop-rule: #d6ccbc;
+  background: #f6f2e8;
+  color: var(--workshop-ink);
+}
+.artifact-workshop > .artifact-header { border-color: var(--workshop-rule); }
+.artifact-workshop .artifact-brand { border: 0; }
+.artifact-workshop .artifact-world-nav a { color: #62594f; font-size: .85rem; letter-spacing: .01em; text-transform: none; }
+.artifact-workshop .artifact-world-nav a.active { color: #633e60; }
+.workshop-room { max-width: 1260px; margin: 0 auto; padding: 12px clamp(20px, 5vw, 66px) clamp(40px, 6vw, 80px); }
+.workshop-room .room-return-top { margin-bottom: 10px; }
+.workshop-room .room-return-top .artifact-return { font-size: .875rem; }
+.workshop-cover {
+  display: grid; align-items: center;
+  min-height: clamp(240px, 24vw, 325px); position: relative; isolation: isolate;
+  overflow: hidden; border-radius: 4px; background: #302232; color: #fff6e6;
+}
+.workshop-cover > img, .workshop-cover::before, .workshop-cover::after { position: absolute; pointer-events: none; }
+.workshop-cover > img { inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
+.workshop-cover::before {
+  content: ""; inset: 0; z-index: -2;
+  background: linear-gradient(90deg, #251927f5 0%, #2c1b2cef 19%, #2b1a2be6 30%, #2b1a2b87 44%, transparent 62%);
+}
+.workshop-cover::after { content: ""; inset: 8px; border: 1px solid #fff2d43b; }
+.workshop-cover-copy { padding: clamp(28px, 4vw, 56px); }
+.workshop-cover h1 { margin: 0; font: 400 clamp(4rem, 7.6vw, 6.9rem)/.98 Georgia, serif; letter-spacing: -.065em; color: #fff5df; }
+.workshop-cover p { max-width: 27ch; margin: 14px 0 0; font: 400 clamp(1.1rem, 1.55vw, 1.35rem)/1.45 Georgia, serif; color: #f4e8d7; }
+.workshop-shelf { margin-top: clamp(24px, 3vw, 40px); }
+.workshop-shelf > h2 { display: flex; align-items: center; gap: 20px; margin: 0 0 16px; font: 400 clamp(1.65rem, 2.4vw, 2.1rem)/1.15 Georgia, serif; letter-spacing: -.04em; }
+.workshop-shelf > h2::after { content: ""; flex: 1; border-top: 1px solid var(--workshop-rule); }
+.workshop-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+.workshop-tool { display: flex; flex-direction: column; position: relative; min-width: 0; background: #fffaf0; border: 1px solid var(--workshop-rule); border-radius: 3px; }
+.workshop-plate { display: block; width: 100%; height: auto; aspect-ratio: 1.85; object-fit: cover; border-radius: 2px 2px 0 0; border-bottom: 1px solid var(--workshop-rule); }
+.workshop-tool-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(16px, 1.8vw, 24px); }
+.workshop-tool h3 { margin: 0; font: 400 clamp(1.55rem, 2.3vw, 2.1rem)/1.12 Georgia, serif; letter-spacing: -.045em; }
+.workshop-tool p { margin: 10px 0 16px; color: #554d47; font: 400 1rem/1.5 Arial, sans-serif; }
+.workshop-tool a { margin-top: auto; padding: 4px 0; color: #654161; font: 650 .94rem/1.4 Arial, sans-serif; text-decoration: underline; text-underline-offset: .24em; }
+.workshop-tool a::after { content: ""; position: absolute; inset: 0; }
+.workshop-tool:hover, .workshop-tool:focus-within { border-color: #77546c; box-shadow: 0 0 0 1px #77546c; }
+.workshop-tool a:focus-visible::after { outline: 3px solid #684463; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .artifact-workshop .artifact-world-nav { flex-wrap: wrap; justify-content: flex-start; gap: 3px 16px !important; }
+}
+@media (max-width: 760px) {
+  .workshop-tools { grid-template-columns: 1fr; }
+  .workshop-tool { display: grid; grid-template-columns: minmax(112px, .65fr) minmax(0, 1fr); }
+  .workshop-plate { height: 100%; aspect-ratio: auto; border-radius: 2px 0 0 2px; border: 0; border-right: 1px solid var(--workshop-rule); }
+  .workshop-cover::before { background: linear-gradient(90deg, #251927f7 0%, #2b1a2bd9 42%, #2b1a2b33 77%); }
+}
+@media (max-width: 540px) {
+  .artifact-workshop > .artifact-header { align-items: center !important; padding: 12px 18px !important; gap: 16px; }
+  .artifact-workshop .artifact-world-nav { padding: 0; }
+  .artifact-workshop .artifact-world-nav a { font-size: .79rem; }
+  .workshop-room { padding: 8px 16px 36px; }
+  .workshop-cover { min-height: 290px; align-items: end; }
+  .workshop-cover > img { object-position: 72% center; }
+  .workshop-cover::before { background: linear-gradient(0deg, #211721 0%, #251925f2 22%, #261a25cf 43%, transparent 82%); }
+  .workshop-cover-copy { padding: 26px 22px; }
+  .workshop-cover h1 { font-size: clamp(3.25rem, 13vw, 4.25rem); }
+  .workshop-cover p { margin-top: 8px; }
+  .workshop-tool { display: flex; }
+  .workshop-plate { height: auto; aspect-ratio: 2.1; border-right: 0; border-bottom: 1px solid var(--workshop-rule); border-radius: 2px 2px 0 0; }
+}

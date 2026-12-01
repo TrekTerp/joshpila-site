@@ -198,13 +198,22 @@ export function ArtifactPage({ id }: { id: string }) {
             <div><p>{item.description}</p>{id !== "origin" && id !== "workshop" && <span>{item.status}</span>}</div>
           </section>
           {id === "workshop" && (
-            <section className="artifact-entry-body" aria-labelledby="pdf-workbench-title">
-              <h2 id="pdf-workbench-title" className="font-serif text-3xl">PDF Workbench</h2>
-              <div className="space-y-4">
-                <p>Combine PDFs, rearrange pages, add notes, and edit supported text. Your files stay on your device.</p>
-                <p><a className="font-semibold underline underline-offset-4" href="/workshop/pdf-workbench/PDF-Workbench.html">Open PDF Workbench</a></p>
-              </div>
-            </section>
+            <>
+              <section className="artifact-entry-body" aria-labelledby="wayframe-title">
+                <h2 id="wayframe-title" className="font-serif text-3xl">Wayframe</h2>
+                <div className="space-y-4">
+                  <p>Turn a walk or site visit into a photo map or field report. Group photos by stop, mark where you stood and what you photographed, and export a numbered PDF.</p>
+                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/wayframe/wayframe-personal.html">Open Wayframe</a></p>
+                </div>
+              </section>
+              <section className="artifact-entry-body" aria-labelledby="pdf-workbench-title">
+                <h2 id="pdf-workbench-title" className="font-serif text-3xl">PDF Workbench</h2>
+                <div className="space-y-4">
+                  <p>Combine PDFs, rearrange pages, add notes, and edit supported text. Your files stay on your device.</p>
+                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/pdf-workbench/PDF-Workbench.html">Open PDF Workbench</a></p>
+                </div>
+              </section>
+            </>
           )}
           <ReturnToOrrery item={item} />
         </article>

@@ -75,7 +75,7 @@ export const artifacts: Artifact[] = [
     title: "Workshop",
     eyebrow: "Tools, prototypes & experiments",
     description: "Apps, tools, and experiments from my personal projects.",
-    status: "Wayframe and PDF Workbench are ready to use",
+    status: "Image Size Fitter, Wayframe, and PDF Workbench are ready to use",
     accent: "#b38cf4",
     routes: ["Explore the Workshop"],
     questions: ["useful", "pattern"],

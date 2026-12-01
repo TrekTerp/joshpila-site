@@ -199,6 +199,13 @@ export function ArtifactPage({ id }: { id: string }) {
           </section>
           {id === "workshop" && (
             <>
+              <section className="artifact-entry-body" aria-labelledby="image-size-fitter-title">
+                <h2 id="image-size-fitter-title" className="font-serif text-3xl">Image Size Fitter</h2>
+                <div className="space-y-4">
+                  <p>Fit an image under a file-size limit or remove its background and save a transparent cutout. Your photos stay on your device.</p>
+                  <p><a className="font-semibold underline underline-offset-4" href="/workshop/image-size-fitter/">Open Image Size Fitter</a></p>
+                </div>
+              </section>
               <section className="artifact-entry-body" aria-labelledby="wayframe-title">
                 <h2 id="wayframe-title" className="font-serif text-3xl">Wayframe</h2>
                 <div className="space-y-4">

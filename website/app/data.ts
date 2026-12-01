@@ -72,12 +72,12 @@ export const artifacts: Artifact[] = [
   {
     id: "workshop",
     short: "Workshop",
-    title: "Personal projects",
+    title: "Workshop",
     eyebrow: "Tools, prototypes & experiments",
     description: "Apps, tools, and experiments from my personal projects.",
-    status: "Projects coming soon",
+    status: "PDF Workbench is ready to use",
     accent: "#b38cf4",
-    routes: ["Try the current build", "Browse the project shelf", "See what is in progress"],
+    routes: ["Explore the Workshop"],
     questions: ["useful", "pattern"],
   },
   {

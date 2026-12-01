@@ -195,8 +195,20 @@ export function ArtifactPage({ id }: { id: string }) {
         <article className="artifact-entry-shell" id="room-content" tabIndex={-1} style={{ "--entry-accent": item.accent } as React.CSSProperties}>
           <section className="artifact-entry-lead">
             <div><p>{item.eyebrow}</p><h1>{item.title}</h1></div>
-            <div><p>{item.description}</p>{id !== "origin" && <span>{item.status}</span>}</div>
+            <div><p>{item.description}</p>{id !== "origin" && id !== "workshop" && <span>{item.status}</span>}</div>
           </section>
+          {id === "workshop" && (
+            <section className="artifact-entry-body" aria-labelledby="pdf-workbench-title">
+              <h2 id="pdf-workbench-title" className="font-serif text-3xl">PDF Workbench</h2>
+              <div className="space-y-4">
+                <p>Combine PDFs, rearrange pages, add notes, and edit supported text. Your files stay on your device.</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-3">
+                  <a className="font-semibold underline underline-offset-4" href="/workshop/pdf-workbench/PDF-Workbench.html">Open PDF Workbench</a>
+                  <a className="underline underline-offset-4" href="/workshop/pdf-workbench/PDF-Workbench.html" download="PDF-Workbench.html">Download for offline use</a>
+                </div>
+              </div>
+            </section>
+          )}
           <ReturnToOrrery item={item} />
         </article>
       )}

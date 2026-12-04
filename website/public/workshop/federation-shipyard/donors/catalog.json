@@ -1,0 +1,3877 @@
+{
+ "tos": {
+  "file": "tos.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.35,
+    -0.96
+   ],
+   "drive": [
+    0.0,
+    -0.24,
+    0.6
+   ],
+   "pod": [
+    0.0,
+    0.436,
+    -1.16
+   ]
+  },
+  "source": "https://www.thingiverse.com/thing:3652210",
+  "author": "Captain Mojo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "mountSpec": {
+   "file": "tos-mount.glb",
+   "root": [
+    0.133,
+    -0.177,
+    0.6
+   ],
+   "tip": [
+    0.793,
+    0.447,
+    0.6
+   ]
+  },
+  "inventoryIds": [
+   "Constitution · original"
+  ],
+  "sizeReference": {
+   "meters": 289,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 50.001062429
+  }
+ },
+ "refit": {
+  "file": "refit.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.2865,
+    -0.7258
+   ],
+   "drive": [
+    0.0,
+    -0.2292,
+    0.4202
+   ],
+   "pod": [
+    0.0,
+    0.32852,
+    -0.9741
+   ]
+  },
+  "source": "https://www.thingiverse.com/thing:3652210",
+  "author": "Captain Mojo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "mountSpec": {
+   "file": "refit-mount.glb",
+   "root": [
+    0.151,
+    -0.203,
+    0.463
+   ],
+   "tip": [
+    0.91,
+    0.323,
+    1.295
+   ]
+  },
+  "inventoryIds": [
+   "Constitution · refit"
+  ],
+  "sizeReference": {
+   "meters": 305,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 52.569215823
+  }
+ },
+ "galaxy": {
+  "file": "galaxy.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.226,
+    -0.0904
+   ],
+   "drive": [
+    0.0,
+    -0.38872,
+    2.034
+   ],
+   "pod": [
+    0.0,
+    0.52432,
+    -0.52432
+   ]
+  },
+  "source": "https://cults3d.com/en/3d-model/game/galaxy-class-star-trek-starship-parts-kit-expansion",
+  "author": "Captain Mojo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "mountSpec": {
+   "file": "galaxy-mount.glb",
+   "root": [
+    0.0,
+    -0.408,
+    2.034
+   ],
+   "tip": [
+    1.136,
+    -0.122,
+    2.049
+   ]
+  },
+  "inventoryIds": [
+   "Galaxy"
+  ],
+  "sizeReference": {
+   "meters": 642.5,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/articles/size_table.htm",
+   "metersPerUnit": 110.538337192
+  }
+ },
+ "miranda": {
+  "file": "miranda.glb",
+  "anchors": {
+   "pod": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "author": "Captain Mojo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sizeReference": {
+   "meters": 243,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 73.122937011,
+   "parent": "miranda-full"
+  }
+ },
+ "atlas-a": {
+  "file": "atlas-a.glb",
+  "anchors": {
+   "saucer": [
+    0,
+    0.1421,
+    -0.92
+   ],
+   "drive": [
+    0,
+    -0.2157,
+    0.0581
+   ],
+   "pod": [
+    0,
+    0.242,
+    -1.3494
+   ]
+  },
+  "source": "https://github.com/prasannax1/starships/tree/a2f799bfc00bb5433057ad2bc27f77a47a3e94c0",
+  "author": "prasannax1",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "mountSpec": {
+   "file": "atlas-a-mount.glb",
+   "root": [
+    0.205,
+    -0.154,
+    0.055
+   ],
+   "tip": [
+    0.752,
+    0.409,
+    1.052
+   ]
+  },
+  "sizeReference": {
+   "meters": 280,
+   "basis": "workshop",
+   "source": "",
+   "note": "Workshop reference length for the Atlas-A fan design.",
+   "metersPerUnit": 48.275860481
+  }
+ },
+ "atlas-b": {
+  "file": "atlas-b.glb",
+  "anchors": {
+   "saucer": [
+    0,
+    0.0516,
+    -0.7163
+   ],
+   "drive": [
+    0,
+    -0.1646,
+    0.7179
+   ],
+   "pod": [
+    0,
+    0.214,
+    -1.1627
+   ]
+  },
+  "source": "https://github.com/prasannax1/starships/tree/a2f799bfc00bb5433057ad2bc27f77a47a3e94c0",
+  "author": "prasannax1",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "mountSpec": {
+   "file": "atlas-b-mount.glb",
+   "root": [
+    0.0,
+    -0.186,
+    0.718
+   ],
+   "tip": [
+    0.703,
+    0.214,
+    1.074
+   ]
+  },
+  "sizeReference": {
+   "meters": 400,
+   "basis": "workshop",
+   "source": "",
+   "note": "Workshop reference length for the Atlas-B fan design.",
+   "metersPerUnit": 68.965514973
+  }
+ },
+ "excelsior": {
+  "name": "Excelsior",
+  "type": "Excelsior class",
+  "era": "Next Generation · Deep Space Nine",
+  "file": "excelsior.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Excelsior"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1606,
+    -1.05932
+   ],
+   "drive": [
+    0.0,
+    0.04941,
+    0.75666
+   ],
+   "pod": [
+    0.0,
+    0.33355,
+    -1.3558
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "excelsior-nacelles-starboard"
+   ],
+   "pylonNames": [
+    "excelsior-nacelle-pylons-starboard"
+   ],
+   "root": [
+    0.10501,
+    0.0803,
+    0.75666
+   ],
+   "tip": [
+    0.6918,
+    0.19766,
+    0.7443
+   ]
+  },
+  "sizeReference": {
+   "meters": 467,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 80.506106124
+  }
+ },
+ "lakota": {
+  "name": "Lakota refit",
+  "type": "Lakota refit",
+  "era": "Deep Space Nine",
+  "file": "lakota.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Excelsior · Lakota refit"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1606,
+    -1.05932
+   ],
+   "drive": [
+    0.0,
+    0.04941,
+    0.75666
+   ],
+   "pod": [
+    0.0,
+    0.33355,
+    -1.3558
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "excelsior-nacelles-starboard",
+    "excelsior-mk3-nacelle-caps-starboard"
+   ],
+   "pylonNames": [
+    "excelsior-nacelle-pylons-starboard"
+   ],
+   "root": [
+    0.10501,
+    0.0803,
+    0.75666
+   ],
+   "tip": [
+    0.6918,
+    0.19766,
+    0.7443
+   ]
+  },
+  "sizeReference": {
+   "meters": 469,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Excelsior refit with extended nacelle fins.",
+   "metersPerUnit": 80.850886022
+  }
+ },
+ "centaur": {
+  "name": "Centaur",
+  "type": "Centaur class",
+  "era": "Deep Space Nine",
+  "file": "centaur.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Centaur type"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.03004,
+    -0.2411
+   ],
+   "drive": [
+    0.0,
+    0.02404,
+    -0.10591
+   ],
+   "pod": [
+    0.0,
+    0.22533,
+    -0.93212
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "centaur-nacelles-starboard"
+   ],
+   "pylonNames": [
+    "centaur-pylons-starboard"
+   ],
+   "root": [
+    0.0,
+    0.02404,
+    -0.10591
+   ],
+   "tip": [
+    1.51722,
+    -0.15773,
+    0.02929
+   ]
+  },
+  "sizeReference": {
+   "meters": 210,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Designer Adam Buckner scaled the ship to its Miranda-derived components.",
+   "metersPerUnit": 36.201239049
+  }
+ },
+ "curry": {
+  "name": "Curry",
+  "type": "Curry class",
+  "era": "Deep Space Nine",
+  "file": "curry.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Curry type"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.24445,
+    0.09452
+   ],
+   "drive": [
+    0.0,
+    0.29334,
+    -0.70402
+   ],
+   "pod": [
+    0.0,
+    0.45631,
+    0.07822
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "curry-nacelles-starboard"
+   ],
+   "pylonNames": [
+    "curry-nacelle-pylons-starboard"
+   ],
+   "root": [
+    1.17336,
+    0.29334,
+    -0.70402
+   ],
+   "tip": [
+    1.22225,
+    -0.13037,
+    -0.01956
+   ]
+  },
+  "sizeReference": {
+   "meters": 272,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Reconstructed from the studio kitbash and the Deep Space Nine Technical Manual diagram.",
+   "metersPerUnit": 46.884265858
+  }
+ },
+ "raging-queen": {
+  "name": "Raging Queen",
+  "type": "Raging Queen",
+  "era": "Deep Space Nine",
+  "file": "raging-queen.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Raging Queen type"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.24445,
+    0.09452
+   ],
+   "drive": [
+    0.0,
+    -0.03259,
+    0.81158
+   ],
+   "pod": [
+    0.0,
+    0.45631,
+    0.07822
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "raging-queen-nacelles-starboard"
+   ],
+   "pylonNames": [
+    "raging-queen-nacelle-pylons-starboard"
+   ],
+   "root": [
+    0.26075,
+    -0.03259,
+    0.81158
+   ],
+   "tip": [
+    1.14077,
+    -0.13037,
+    0.06193
+   ]
+  },
+  "sizeReference": {
+   "meters": 272,
+   "basis": "estimated",
+   "source": "https://www.cygnus-x1.net/links/lcars/blueprints/starship-handbook-2/starship-handbook-2.pdf",
+   "note": "Curry-family working length for the rotated-nacelle variant.",
+   "metersPerUnit": 47.063677073
+  }
+ },
+ "hutzel": {
+  "name": "Hutzel study",
+  "type": "Hutzel study",
+  "era": "DS9 production study · unconfirmed on screen",
+  "file": "hutzel.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Excelsior variant · Hutzel"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.04375,
+    -0.6395
+   ],
+   "drive": [
+    0.0,
+    0.18959,
+    0.27928
+   ],
+   "pod": [
+    0.0,
+    0.24793,
+    -0.98951
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "hutzel-nacelles-top-starboard"
+   ],
+   "pylonNames": [
+    "hutzel-pylons-top-starboard"
+   ],
+   "root": [
+    0.0,
+    0.29168,
+    0.33762
+   ],
+   "tip": [
+    0.8167,
+    0.56877,
+    0.3522
+   ]
+  },
+  "nativeLayout": "triple",
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     0.29168,
+     0.33762
+    ],
+    "tip": [
+     0.8167,
+     0.56877,
+     0.3522
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.0,
+     0.29168,
+     0.33762
+    ],
+    "tip": [
+     -0.8167,
+     0.56877,
+     0.3522
+    ],
+    "hand": -1
+   },
+   {
+    "root": [
+     0.0,
+     0.0,
+     -0.65409
+    ],
+    "tip": [
+     0.0,
+     -0.61252,
+     0.17719
+    ],
+    "hand": 1,
+    "engine": "hutzel-ventral",
+    "pylon": "hutzel-ventral"
+   }
+  ],
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "Workshop estimate using the Excelsior family as a starting point.",
+   "metersPerUnit": 80.508978333
+  }
+ },
+ "excelsior-nx": {
+  "name": "Excelsior prototype",
+  "type": "Excelsior prototype",
+  "era": "Motion pictures",
+  "file": "excelsior-nx.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1606,
+    -1.05932
+   ],
+   "drive": [
+    0.0,
+    0.04941,
+    0.75666
+   ],
+   "pod": [
+    0.0,
+    0.33355,
+    -1.3558
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "excelsior-nacelles-starboard"
+   ],
+   "pylonNames": [
+    "excelsior-nacelle-pylons-starboard"
+   ],
+   "root": [
+    0.10501,
+    0.0803,
+    0.75666
+   ],
+   "tip": [
+    0.6918,
+    0.19766,
+    0.7443
+   ]
+  },
+  "sizeReference": {
+   "meters": 467,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 80.506106124
+  }
+ },
+ "hutzel-ventral": {
+  "file": "hutzel.glb",
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:4686954",
+  "era": "DS9 production study · unconfirmed on screen",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.04375,
+    -0.6395
+   ],
+   "drive": [
+    0.0,
+    0.18959,
+    0.27928
+   ],
+   "pod": [
+    0.0,
+    0.24793,
+    -0.98951
+   ]
+  },
+  "name": "Hutzel ventral fork",
+  "type": "Hutzel centerline drive",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "hutzel-nacelles-bottom"
+   ],
+   "pylonNames": [
+    "hutzel-pylons-bottom"
+   ],
+   "root": [
+    0.0,
+    0.0,
+    -0.65409
+   ],
+   "tip": [
+    0.0,
+    -0.61252,
+    0.17719
+   ]
+  },
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "Workshop estimate using the Excelsior family as a starting point.",
+   "metersPerUnit": 80.508978333,
+   "parent": "hutzel"
+  }
+ },
+ "excelsior-study-21": {
+  "name": "Excelsior study · Alka Seltzer",
+  "type": "Excelsior study · Alka Seltzer",
+  "era": "TNG depot study",
+  "file": "excelsior-study-21.glb",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.04184,
+    -0.4639
+   ],
+   "drive": [
+    0.0,
+    -0.02092,
+    1.07371
+   ],
+   "pod": [
+    0.0,
+    0.07322,
+    -1.60402
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "2-nacelle-study-model-1-nacelles-mk1-starboard"
+   ],
+   "pylonNames": [
+    "2-nacelle-study-model-1-secondary-hull-wing-starboard"
+   ],
+   "root": [
+    0.3138,
+    -0.02092,
+    1.07371
+   ],
+   "tip": [
+    1.29702,
+    -0.03138,
+    0.84359
+   ]
+  },
+  "inventoryIds": [
+   "Excelsior study · flat two-nacelle"
+  ],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.497252538
+  }
+ },
+ "excelsior-study-41": {
+  "name": "Excelsior study · Quad I",
+  "type": "Excelsior study · Quad I",
+  "era": "TNG depot study",
+  "file": "excelsior-study-41.glb",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.046,
+    -0.70444
+   ],
+   "drive": [
+    0.0,
+    0.046,
+    1.51527
+   ],
+   "pod": [
+    0.0,
+    0.16102,
+    -1.53252
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "4-nacelle-study-model-1-nacelles-quart-upper-starboard"
+   ],
+   "pylonNames": [
+    "4-nacelle-study-model-1-pylons-quart-upper-starboard"
+   ],
+   "root": [
+    0.06901,
+    0.11501,
+    1.51527
+   ],
+   "tip": [
+    0.36803,
+    0.29903,
+    1.51527
+   ]
+  },
+  "inventoryIds": [
+   "Excelsior study · four-nacelle I"
+  ],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "nativeLayout": "quad",
+  "nativeStations": [
+   {
+    "hand": 1,
+    "root": [
+     0.06901,
+     0.11501,
+     1.51527
+    ],
+    "tip": [
+     0.36803,
+     0.29903,
+     1.51527
+    ],
+    "engine": "excelsior-study-41",
+    "pylon": "excelsior-study-41"
+   },
+   {
+    "hand": -1,
+    "root": [
+     -0.06901,
+     0.11501,
+     1.51527
+    ],
+    "tip": [
+     -0.36803,
+     0.29903,
+     1.51527
+    ],
+    "engine": "excelsior-study-41",
+    "pylon": "excelsior-study-41"
+   },
+   {
+    "hand": 1,
+    "root": [
+     0.06901,
+     -0.0345,
+     1.51527
+    ],
+    "tip": [
+     0.36803,
+     -0.21392,
+     1.51527
+    ],
+    "engine": "excelsior-study-41-lower",
+    "pylon": "excelsior-study-41-lower"
+   },
+   {
+    "hand": -1,
+    "root": [
+     -0.06901,
+     -0.0345,
+     1.51527
+    ],
+    "tip": [
+     -0.36803,
+     -0.21392,
+     1.51527
+    ],
+    "engine": "excelsior-study-41-lower",
+    "pylon": "excelsior-study-41-lower"
+   }
+  ],
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.49685887
+  }
+ },
+ "excelsior-study-41-lower": {
+  "name": "Excelsior study · Quad I · lower mount",
+  "type": "Excelsior study · Quad I",
+  "era": "TNG depot study",
+  "file": "excelsior-study-41.glb",
+  "slots": [],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.046,
+    -0.70444
+   ],
+   "drive": [
+    0.0,
+    0.046,
+    1.51527
+   ],
+   "pod": [
+    0.0,
+    0.16102,
+    -1.53252
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "4-nacelle-study-model-1-nacelles-quart-lower-starboard"
+   ],
+   "pylonNames": [
+    "4-nacelle-study-model-1-pylons-quart-lower-starboard"
+   ],
+   "root": [
+    0.06901,
+    -0.0345,
+    1.51527
+   ],
+   "tip": [
+    0.36803,
+    -0.21392,
+    1.51527
+   ]
+  },
+  "inventoryIds": [],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.49685887,
+   "parent": "excelsior-study-41"
+  }
+ },
+ "excelsior-study-42": {
+  "name": "Excelsior study · Quad II",
+  "type": "Excelsior study · Quad II",
+  "era": "TNG depot study",
+  "file": "excelsior-study-42.glb",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.05556,
+    -1.16528
+   ],
+   "drive": [
+    0.0,
+    0.06944,
+    0.97361
+   ],
+   "pod": [
+    0.0,
+    0.16667,
+    -1.20694
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "4-nacelle-study-model-2-nacelles-quart-upper-starboard"
+   ],
+   "pylonNames": [
+    "4-nacelle-study-model-2-pylons-quart-upper-starboard"
+   ],
+   "root": [
+    1.19444,
+    0.11111,
+    0.95972
+   ],
+   "tip": [
+    1.26389,
+    0.22917,
+    0.95972
+   ]
+  },
+  "inventoryIds": [
+   "Excelsior study · four-nacelle II"
+  ],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "nativeLayout": "quad",
+  "nativeStations": [
+   {
+    "hand": 1,
+    "root": [
+     1.19444,
+     0.11111,
+     0.95972
+    ],
+    "tip": [
+     1.26389,
+     0.22917,
+     0.95972
+    ],
+    "engine": "excelsior-study-42",
+    "pylon": "excelsior-study-42"
+   },
+   {
+    "hand": -1,
+    "root": [
+     -1.19444,
+     0.11111,
+     0.95972
+    ],
+    "tip": [
+     -1.26389,
+     0.22917,
+     0.95972
+    ],
+    "engine": "excelsior-study-42",
+    "pylon": "excelsior-study-42"
+   },
+   {
+    "hand": 1,
+    "root": [
+     1.19444,
+     0.02778,
+     0.95972
+    ],
+    "tip": [
+     1.26389,
+     -0.09028,
+     0.95972
+    ],
+    "engine": "excelsior-study-42-lower",
+    "pylon": "excelsior-study-42-lower"
+   },
+   {
+    "hand": -1,
+    "root": [
+     -1.19444,
+     0.02778,
+     0.95972
+    ],
+    "tip": [
+     -1.26389,
+     -0.09028,
+     0.95972
+    ],
+    "engine": "excelsior-study-42-lower",
+    "pylon": "excelsior-study-42-lower"
+   }
+  ],
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.502092654
+  }
+ },
+ "excelsior-study-42-lower": {
+  "name": "Excelsior study · Quad II · lower mount",
+  "type": "Excelsior study · Quad II",
+  "era": "TNG depot study",
+  "file": "excelsior-study-42.glb",
+  "slots": [],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.05556,
+    -1.16528
+   ],
+   "drive": [
+    0.0,
+    0.06944,
+    0.97361
+   ],
+   "pod": [
+    0.0,
+    0.16667,
+    -1.20694
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "4-nacelle-study-model-2-nacelles-quart-lower-starboard"
+   ],
+   "pylonNames": [
+    "4-nacelle-study-model-2-pylons-quart-lower-starboard"
+   ],
+   "root": [
+    1.19444,
+    0.02778,
+    0.95972
+   ],
+   "tip": [
+    1.26389,
+    -0.09028,
+    0.95972
+   ]
+  },
+  "inventoryIds": [],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.502092654,
+   "parent": "excelsior-study-42"
+  }
+ },
+ "excelsior-study-22": {
+  "name": "Excelsior study · Twin II",
+  "type": "Excelsior study · Twin II",
+  "era": "Excelsior production study",
+  "file": "excelsior-study-22.glb",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1424,
+    -1.10859
+   ],
+   "drive": [
+    0.0,
+    0.05696,
+    1.07014
+   ],
+   "pod": [
+    0.0,
+    0.32752,
+    -1.23675
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "2-nacelle-study-model-2-nacelles-mk1-starboard"
+   ],
+   "pylonNames": [
+    "2-nacelle-study-model-2-pylons-starboard"
+   ],
+   "root": [
+    0.05696,
+    0.05696,
+    1.07014
+   ],
+   "tip": [
+    0.74049,
+    0.25632,
+    1.07014
+   ]
+  },
+  "inventoryIds": [],
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:7127771",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sizeReference": {
+   "meters": 467,
+   "basis": "workshop",
+   "source": "",
+   "note": "The shipyard uses the finished Excelsior’s length for this production study.",
+   "metersPerUnit": 80.511271615
+  }
+ },
+ "danube": {
+  "name": "Danube",
+  "era": "Deep Space Nine",
+  "type": "Danube-class runabout",
+  "file": "danube.glb",
+  "author": "bolemiki",
+  "source": "https://pinshape.com/items/14982-rio-grande-danube-class-runabout",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "anchors": {
+   "saucer": [
+    0,
+    0.3,
+    -0.66
+   ],
+   "drive": [
+    0,
+    0.11,
+    0.25
+   ],
+   "pod": [
+    0,
+    0.6,
+    0
+   ]
+  },
+  "slots": [
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Danube runabout"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_starboard"
+   ],
+   "pylonNames": [
+    "pylon_starboard"
+   ],
+   "root": [
+    0.97,
+    0.081,
+    0.25
+   ],
+   "tip": [
+    1.301,
+    -0.34,
+    0.77
+   ]
+  },
+  "sizeReference": {
+   "meters": 23.1,
+   "basis": "published",
+   "source": "https://www.st-minutiae.com/resources/comparison/references.html",
+   "note": "Deep Space Nine Technical Manual runabout length.",
+   "metersPerUnit": 3.982758653
+  }
+ },
+ "nova": {
+  "name": "Nova",
+  "era": "Voyager",
+  "type": "Nova class · Equinox",
+  "file": "nova.glb",
+  "author": "Matthias (matthias87)",
+  "source": "https://www.thingiverse.com/thing:314937",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Nova · Equinox"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.0713,
+    -0.4424
+   ],
+   "drive": [
+    0.0,
+    -0.0221,
+    0.9093
+   ],
+   "pod": [
+    0.0,
+    0.2728,
+    -1.0322
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-engine"
+   ],
+   "pylonNames": [
+    "starboard-pylon"
+   ],
+   "root": [
+    0.3932,
+    -0.0221,
+    0.9093
+   ],
+   "tip": [
+    0.9634,
+    0.3146,
+    1.1797
+   ]
+  },
+  "nativeLayout": "twin",
+  "nativeStations": [
+   {
+    "root": [
+     0.3932,
+     -0.0221,
+     0.9093
+    ],
+    "tip": [
+     0.9634,
+     0.3146,
+     1.1797
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.3932,
+     -0.0221,
+     0.9093
+    ],
+    "tip": [
+     -0.9634,
+     0.3146,
+     1.1797
+    ],
+    "hand": -1
+   }
+  ],
+  "notes": "The source models the split Equinox bow and omits the deflector shield detail.",
+  "sizeReference": {
+   "meters": 221,
+   "basis": "published",
+   "source": "https://wixiban.com/downloads/em-mags-xl/xl-mag-27-uss-equinox-ncc-72381.pdf",
+   "note": "Equinox length in The Official Starships Collection. Other reconstructions use 180 m.",
+   "metersPerUnit": 38.103450155
+  }
+ },
+ "miranda-full": {
+  "name": "Miranda",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Miranda",
+  "file": "miranda-full.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.048863,
+    0.139259
+   ],
+   "drive": [
+    0.0,
+    0.122157,
+    0.16369
+   ],
+   "pod": [
+    0.0,
+    0.273631,
+    0.334709
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Miranda"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-standard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-intersection-starboard",
+    "pylons-no-top-starboard",
+    "nacelles-pylon-interfaces-standard-starboard"
+   ],
+   "root": [
+    1.314406,
+    0.134372,
+    0.114827
+   ],
+   "tip": [
+    1.490312,
+    -0.337152,
+    0.53016
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "sizeReference": {
+   "meters": 243,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 41.901860645
+  }
+ },
+ "miranda-lantree": {
+  "name": "Miranda · Lantree",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Miranda · Lantree",
+  "file": "miranda-lantree.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.048863,
+    0.139259
+   ],
+   "drive": [
+    0.0,
+    0.122157,
+    0.16369
+   ],
+   "pod": [
+    0.0,
+    0.273631,
+    0.334709
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Miranda · Lantree fit"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-standard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-intersection-starboard",
+    "pylons-no-top-starboard",
+    "nacelles-pylon-interfaces-standard-starboard"
+   ],
+   "root": [
+    1.314406,
+    0.134372,
+    0.114827
+   ],
+   "tip": [
+    1.490312,
+    -0.337152,
+    0.53016
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "sizeReference": {
+   "meters": 243,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 41.901860645
+  }
+ },
+ "miranda-saratoga": {
+  "name": "Miranda · Saratoga",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Miranda · Saratoga",
+  "file": "miranda-saratoga.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.048863,
+    0.139259
+   ],
+   "drive": [
+    0.0,
+    0.122157,
+    0.16369
+   ],
+   "pod": [
+    0.0,
+    0.273631,
+    0.334709
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Miranda · Saratoga fit"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-standard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-no-top-starboard",
+    "nacelles-pylon-interfaces-standard-starboard"
+   ],
+   "root": [
+    1.314406,
+    0.134372,
+    0.114827
+   ],
+   "tip": [
+    1.490312,
+    -0.337152,
+    0.53016
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "sizeReference": {
+   "meters": 243,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 41.901860645
+  }
+ },
+ "miranda-antares": {
+  "name": "Miranda · Antares",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Miranda · Antares",
+  "file": "miranda-antares.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.048863,
+    0.139259
+   ],
+   "drive": [
+    0.0,
+    0.122157,
+    0.16369
+   ],
+   "pod": [
+    0.0,
+    0.273631,
+    0.334709
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Miranda · Antares fit"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-standard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-intersection-starboard",
+    "pylons-no-top-starboard",
+    "nacelles-pylon-interfaces-standard-starboard"
+   ],
+   "root": [
+    1.314406,
+    0.134372,
+    0.114827
+   ],
+   "tip": [
+    1.490312,
+    -0.337152,
+    0.53016
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "sizeReference": {
+   "meters": 243,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Miranda-family length adopted in the fleet chart.",
+   "metersPerUnit": 41.901860645
+  }
+ },
+ "soyuz": {
+  "name": "Soyuz",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Soyuz",
+  "file": "soyuz.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.048863,
+    0.139259
+   ],
+   "drive": [
+    0.0,
+    0.122157,
+    0.16369
+   ],
+   "pod": [
+    0.0,
+    0.273631,
+    0.334709
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://www.thingiverse.com/thing:3676227",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Soyuz"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-standard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-no-top-starboard",
+    "nacelles-pylon-interfaces-standard-starboard"
+   ],
+   "root": [
+    1.314406,
+    0.134372,
+    0.114827
+   ],
+   "tip": [
+    1.490312,
+    -0.337152,
+    0.53016
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "sizeReference": {
+   "meters": 243,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Miranda-family length adopted in the fleet chart.",
+   "metersPerUnit": 41.901860645
+  }
+ },
+ "galaxy-venture": {
+  "name": "Galaxy · Venture",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Galaxy · Venture",
+  "file": "galaxy-venture.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.226,
+    -0.0904
+   ],
+   "drive": [
+    0.0,
+    -0.38872,
+    2.034
+   ],
+   "pod": [
+    0.0,
+    0.52432,
+    -0.52432
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/galaxy-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Galaxy · Venture refit"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelle-starboard",
+    "venture-nacelle-phaser-blisters-starboard"
+   ],
+   "pylonNames": [
+    "pylons-standalone-starboard",
+    "nacelle-mounts-starboard"
+   ],
+   "root": [
+    0.226,
+    -0.39776,
+    2.20576
+   ],
+   "tip": [
+    1.13452,
+    -0.14464,
+    2.11536
+   ]
+  },
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "sizeReference": {
+   "meters": 642.5,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/articles/size_table.htm",
+   "metersPerUnit": 110.538337192
+  }
+ },
+ "galaxy-x": {
+  "name": "Galaxy · Future Enterprise-D",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Galaxy · Future Enterprise-D",
+  "file": "galaxy-x.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.226,
+    -0.0904
+   ],
+   "drive": [
+    0.0,
+    -0.38872,
+    2.034
+   ],
+   "pod": [
+    0.0,
+    0.52432,
+    -0.52432
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/galaxy-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [
+   "Galaxy · future Enterprise-D"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelle-starboard",
+    "venture-nacelle-phaser-blisters-starboard"
+   ],
+   "pylonNames": [
+    "pylons-standalone-starboard",
+    "nacelle-mounts-starboard",
+    "x-pylon-fins-starboard"
+   ],
+   "root": [
+    0.226,
+    -0.39776,
+    2.20576
+   ],
+   "tip": [
+    1.13452,
+    -0.14464,
+    2.11536
+   ]
+  },
+  "nativeLayout": "triple",
+  "nativeStations": [
+   {
+    "root": [
+     0.226,
+     -0.39776,
+     2.20576
+    ],
+    "tip": [
+     1.13452,
+     -0.14464,
+     2.11536
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.226,
+     -0.39776,
+     2.20576
+    ],
+    "tip": [
+     -1.13452,
+     -0.14464,
+     2.11536
+    ],
+    "hand": -1
+   },
+   {
+    "root": [
+     0.0,
+     0.08136,
+     2.13344
+    ],
+    "tip": [
+     0.0,
+     0.42931,
+     1.986721
+    ],
+    "hand": 1,
+    "engine": "galaxy-x-center",
+    "pylon": "galaxy-x-center"
+   }
+  ],
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "sizeReference": {
+   "meters": 641,
+   "basis": "published",
+   "source": "https://wixiban.com/downloads/em-mags-xl/xl-mag-20-future-uss-enterprise-ncc-1701-d.pdf",
+   "note": "Future Enterprise-D length in The Official Starships Collection.",
+   "metersPerUnit": 110.280271036
+  }
+ },
+ "galaxy-x-center": {
+  "name": "Galaxy-X centerline",
+  "era": "Next Generation / Deep Space Nine",
+  "type": "Galaxy-X centerline drive",
+  "file": "galaxy-x.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.226,
+    -0.0904
+   ],
+   "drive": [
+    0.0,
+    -0.38872,
+    2.034
+   ],
+   "pod": [
+    0.0,
+    0.52432,
+    -0.52432
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/galaxy-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "x-nacelle-center"
+   ],
+   "pylonNames": [
+    "x-center-pedestal"
+   ],
+   "root": [
+    0.0,
+    0.08136,
+    2.13344
+   ],
+   "tip": [
+    0.0,
+    0.42931,
+    1.986721
+   ]
+  },
+  "slots": [],
+  "sizeReference": {
+   "meters": 641,
+   "basis": "published",
+   "source": "https://wixiban.com/downloads/em-mags-xl/xl-mag-20-future-uss-enterprise-ncc-1701-d.pdf",
+   "note": "Future Enterprise-D length in The Official Starships Collection.",
+   "metersPerUnit": 110.280271036,
+   "parent": "galaxy-x"
+  }
+ },
+ "nebula-phoenix": {
+  "name": "Nebula Phoenix",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Phoenix",
+  "file": "nebula-phoenix.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Nebula · Phoenix"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s",
+    "interface_s"
+   ],
+   "root": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "tip": [
+    1.4448,
+    -0.3808,
+    0.9744
+   ]
+  },
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 78.418636834
+  }
+ },
+ "nebula-sutherland": {
+  "name": "Nebula Sutherland",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Sutherland",
+  "file": "nebula-sutherland.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Nebula · Sutherland"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s",
+    "interface_s"
+   ],
+   "root": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "tip": [
+    1.4448,
+    -0.3808,
+    0.9744
+   ]
+  },
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 84.733332812
+  }
+ },
+ "nebula-farragut": {
+  "name": "Nebula Farragut",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Farragut",
+  "file": "nebula-farragut.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Nebula · Farragut / Leeds"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s",
+    "interface_s"
+   ],
+   "root": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "tip": [
+    1.4448,
+    -0.3808,
+    0.9744
+   ]
+  },
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 84.697435442
+  }
+ },
+ "nebula-honshu": {
+  "name": "Nebula Honshu",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Honshu",
+  "file": "nebula-honshu.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Nebula · Honshu / Bonchune"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s",
+    "interface_s"
+   ],
+   "root": [
+    0.0,
+    -0.0112,
+    0.952
+   ],
+   "tip": [
+    1.4448,
+    -0.3808,
+    0.9744
+   ]
+  },
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 85.552294158
+  }
+ },
+ "nebula-melbourne": {
+  "name": "Proto-Nebula Melbourne",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Melbourne",
+  "file": "nebula-melbourne.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    0.0336,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.168,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Proto-Nebula · Melbourne miniature"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s",
+    "interface_s"
+   ],
+   "root": [
+    0.0,
+    0.0336,
+    0.952
+   ],
+   "tip": [
+    1.4448,
+    -0.34048,
+    0.9744
+   ]
+  },
+  "nativeLayout": "quad",
+  "nativeStations": [
+   {
+    "root": [
+     0.112,
+     0.2016,
+     2.7216
+    ],
+    "tip": [
+     0.2688,
+     0.3136,
+     2.7216
+    ],
+    "hand": 1,
+    "engine": "melbourne-auxiliary",
+    "pylon": "melbourne-auxiliary"
+   },
+   {
+    "root": [
+     -0.112,
+     0.2016,
+     2.7216
+    ],
+    "tip": [
+     -0.2688,
+     0.3136,
+     2.7216
+    ],
+    "hand": -1,
+    "engine": "melbourne-auxiliary",
+    "pylon": "melbourne-auxiliary"
+   },
+   {
+    "root": [
+     0.0,
+     0.0336,
+     0.952
+    ],
+    "tip": [
+     1.4448,
+     -0.34048,
+     0.9744
+    ],
+    "hand": 1,
+    "engine": "nebula-melbourne",
+    "pylon": "nebula-melbourne"
+   },
+   {
+    "root": [
+     -0.0,
+     0.0336,
+     0.952
+    ],
+    "tip": [
+     -1.4448,
+     -0.34048,
+     0.9744
+    ],
+    "hand": -1,
+    "engine": "nebula-melbourne",
+    "pylon": "nebula-melbourne"
+   }
+  ],
+  "sizeReference": {
+   "meters": 442,
+   "basis": "estimated",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "note": "The four-engine prototype uses the published Nebula class baseline.",
+   "metersPerUnit": 74.05065522
+  }
+ },
+ "oberth": {
+  "name": "Oberth",
+  "era": "Next Generation / DS9",
+  "type": "Oberth class",
+  "file": "oberth.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.312,
+    -0.975
+   ],
+   "drive": [
+    0.0,
+    -0.351,
+    -0.78
+   ],
+   "pod": [
+    0.0,
+    0.7332,
+    -1.95
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/oberth-class-and-fanon-derivatives-star-trek-starship-parts-kit-expansion-14",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Oberth"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s"
+   ],
+   "root": [
+    0.117,
+    -0.351,
+    -0.78
+   ],
+   "tip": [
+    1.326,
+    0.39,
+    -0.819
+   ]
+  },
+  "sizeReference": {
+   "meters": 120,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/articles/size_table.htm",
+   "note": "Common published length. A screen-based reconstruction estimates 150 m.",
+   "metersPerUnit": 20.736430227
+  }
+ },
+ "constellation": {
+  "name": "Constellation",
+  "era": "Next Generation",
+  "type": "Constellation class",
+  "file": "constellation.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.00394,
+    0.2561
+   ],
+   "drive": [
+    0.0,
+    -0.00394,
+    0.591
+   ],
+   "pod": [
+    0.0,
+    0.29156,
+    -1.4381
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/constellation-class-star-trek-starship-parts-kit-expansion-16",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Constellation"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s_top"
+   ],
+   "pylonNames": [
+    "pylon_s_top",
+    "torpedo_s_top"
+   ],
+   "root": [
+    0.0,
+    0.15366,
+    0.6698
+   ],
+   "tip": [
+    0.4137,
+    0.72496,
+    1.3002
+   ]
+  },
+  "nativeLayout": "quad",
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     0.15366,
+     0.6698
+    ],
+    "tip": [
+     0.4137,
+     0.72496,
+     1.3002
+    ],
+    "hand": 1,
+    "engine": "constellation",
+    "pylon": "constellation"
+   },
+   {
+    "root": [
+     -0.0,
+     0.15366,
+     0.6698
+    ],
+    "tip": [
+     -0.4137,
+     0.72496,
+     1.3002
+    ],
+    "hand": -1,
+    "engine": "constellation",
+    "pylon": "constellation"
+   },
+   {
+    "root": [
+     0.0,
+     -0.16154,
+     0.6698
+    ],
+    "tip": [
+     0.4137,
+     -0.73284,
+     1.3002
+    ],
+    "hand": 1,
+    "engine": "constellation-lower",
+    "pylon": "constellation-lower"
+   },
+   {
+    "root": [
+     -0.0,
+     -0.16154,
+     0.6698
+    ],
+    "tip": [
+     -0.4137,
+     -0.73284,
+     1.3002
+    ],
+    "hand": -1,
+    "engine": "constellation-lower",
+    "pylon": "constellation-lower"
+   }
+  ],
+  "sizeReference": {
+   "meters": 310,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Reconstruction using the refit saucer core and nacelles.",
+   "metersPerUnit": 53.516488094
+  }
+ },
+ "ambassador-mk1": {
+  "name": "Ambassador Enterprise-C",
+  "era": "Next Generation / DS9",
+  "type": "Ambassador class",
+  "file": "ambassador-mk1.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.2676,
+    -0.05575
+   ],
+   "drive": [
+    0.0,
+    -0.3345,
+    1.6725
+   ],
+   "pod": [
+    0.0,
+    0.6913,
+    -1.1373
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/ambassador-class-star-trek-starship-parts-kit-expansion-17",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Ambassador · Enterprise-C"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s"
+   ],
+   "root": [
+    0.0,
+    -0.3345,
+    1.6725
+   ],
+   "tip": [
+    1.12615,
+    0.10035,
+    1.79515
+   ]
+  },
+  "sizeReference": {
+   "meters": 526,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 90.699569616
+  }
+ },
+ "ambassador-mk2": {
+  "name": "Ambassador Zhukov",
+  "era": "Next Generation / DS9",
+  "type": "Ambassador class",
+  "file": "ambassador-mk2.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.2676,
+    -0.05575
+   ],
+   "drive": [
+    0.0,
+    -0.3345,
+    1.6725
+   ],
+   "pod": [
+    0.0,
+    0.6913,
+    -0.9812
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/ambassador-class-star-trek-starship-parts-kit-expansion-17",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Ambassador · Zhukov / Yamaguchi"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s"
+   ],
+   "pylonNames": [
+    "pylon_s"
+   ],
+   "root": [
+    0.0,
+    -0.3345,
+    1.6725
+   ],
+   "tip": [
+    1.12615,
+    0.10035,
+    1.79515
+   ]
+  },
+  "sizeReference": {
+   "meters": 526,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 91.104237566
+  }
+ },
+ "nebula-drexler": {
+  "name": "Nebula Drexler pod",
+  "era": "Unused production concept",
+  "type": "Nebula concept pod",
+  "file": "nebula-drexler.glb",
+  "anchors": {
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "pod"
+  ],
+  "inventoryIds": [],
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 84.733332812,
+   "parent": "nebula-sutherland"
+  }
+ },
+ "nebula-drexler-inverted": {
+  "name": "Drexler pod, inverted",
+  "era": "Unused production concept",
+  "type": "Nebula concept pod",
+  "file": "nebula-drexler-inverted.glb",
+  "anchors": {
+   "pod": [
+    0.0,
+    -0.0112,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "pod"
+  ],
+  "inventoryIds": [],
+  "sizeReference": {
+   "meters": 442,
+   "basis": "published",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "metersPerUnit": 84.733332812,
+   "parent": "nebula-sutherland"
+  }
+ },
+ "constellation-lower": {
+  "name": "Constellation lower mounts",
+  "era": "Next Generation",
+  "type": "Constellation class",
+  "file": "constellation.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.00394,
+    0.2561
+   ],
+   "drive": [
+    0.0,
+    -0.00394,
+    0.591
+   ],
+   "pod": [
+    0.0,
+    0.29156,
+    -1.4381
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/constellation-class-star-trek-starship-parts-kit-expansion-16",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "engine_s_bottom"
+   ],
+   "pylonNames": [
+    "pylon_s_bottom",
+    "torpedo_s_bottom"
+   ],
+   "root": [
+    0.0,
+    -0.16154,
+    0.6698
+   ],
+   "tip": [
+    0.4137,
+    -0.73284,
+    1.3002
+   ]
+  },
+  "sizeReference": {
+   "meters": 310,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "note": "Reconstruction using the refit saucer core and nacelles.",
+   "metersPerUnit": 53.516488094,
+   "parent": "constellation"
+  }
+ },
+ "melbourne-auxiliary": {
+  "name": "Melbourne auxiliary mounts",
+  "era": "Next Generation / DS9",
+  "type": "Nebula class · Melbourne",
+  "file": "nebula-melbourne.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.1344,
+    0.504
+   ],
+   "drive": [
+    0.0,
+    0.0336,
+    0.952
+   ],
+   "pod": [
+    0.0,
+    -0.168,
+    1.8256
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/nebula-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "scoutengine_s"
+   ],
+   "pylonNames": [
+    "pylon_scout_s"
+   ],
+   "root": [
+    0.112,
+    0.2016,
+    2.7216
+   ],
+   "tip": [
+    0.2688,
+    0.3136,
+    2.7216
+   ]
+  },
+  "sizeReference": {
+   "meters": 442,
+   "basis": "estimated",
+   "source": "https://www.startrek.com/news/inside-the-nebula-class-starship",
+   "note": "The four-engine prototype uses the published Nebula class baseline.",
+   "metersPerUnit": 74.05065522,
+   "parent": "nebula-melbourne"
+  }
+ },
+ "intrepid": {
+  "name": "Intrepid",
+  "era": "Voyager",
+  "type": "Intrepid class",
+  "file": "intrepid.glb",
+  "author": "Martin",
+  "source": "https://www.printables.com/model/610425-voyager-intrepid-class",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Intrepid"
+  ],
+  "anchors": {
+   "saucer": [
+    -0.0,
+    -0.00508,
+    0.22438
+   ],
+   "drive": [
+    -0.0,
+    -0.22861,
+    2.05328
+   ],
+   "pod": [
+    -0.0,
+    0.2828,
+    -0.87635
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-engine"
+   ],
+   "pylonNames": [
+    "starboard-pylon"
+   ],
+   "root": [
+    0.52158,
+    -0.22861,
+    2.05328
+   ],
+   "tip": [
+    0.86365,
+    -0.22861,
+    2.03635
+   ]
+  },
+  "notes": "The print model retains shallow molded markings beneath the custom registry.",
+  "sizeReference": {
+   "meters": 344,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 59.293183974
+  }
+ },
+ "defiant": {
+  "name": "Defiant",
+  "era": "Deep Space Nine",
+  "type": "Defiant class",
+  "file": "defiant.glb",
+  "author": "Martin",
+  "source": "https://www.printables.com/model/721380-defiant-defiant-class",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "slots": [
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Defiant"
+  ],
+  "anchors": {
+   "saucer": [
+    -0.0,
+    0.12393,
+    -1.0212
+   ],
+   "drive": [
+    -0.0,
+    -0.02479,
+    0.36684
+   ],
+   "pod": [
+    -0.0,
+    0.42137,
+    -0.15368
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-engine-cowl"
+   ],
+   "pylonNames": [],
+   "root": [
+    1.14017,
+    0.01574,
+    0.44248
+   ],
+   "tip": [
+    1.14017,
+    0.01574,
+    0.44248
+   ]
+  },
+  "nativeLayout": "twin",
+  "nativeStations": [
+   {
+    "root": [
+     1.14017,
+     0.01574,
+     0.44248
+    ],
+    "tip": [
+     1.14017,
+     0.01574,
+     0.44248
+    ],
+    "hand": 1,
+    "engine": "defiant",
+    "pylon": "none"
+   },
+   {
+    "root": [
+     -1.14017,
+     0.01574,
+     0.44248
+    ],
+    "tip": [
+     -1.14017,
+     0.01574,
+     0.44248
+    ],
+    "hand": -1,
+    "engine": "defiant",
+    "pylon": "none"
+   }
+  ],
+  "notes": "The print model retains shallow molded markings beneath the custom registry.",
+  "sizeReference": {
+   "meters": 170.68,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/articles/size_table.htm",
+   "note": "Deep Space Nine Technical Manual length. Some screen-based reconstructions use 120 m.",
+   "metersPerUnit": 29.4290599
+  }
+ },
+ "sovereign": {
+  "name": "Sovereign",
+  "era": "Next Generation films",
+  "type": "Sovereign class",
+  "file": "sovereign.glb",
+  "author": "Martin",
+  "source": "https://www.printables.com/model/602688-enterprise-e-sovereign-class",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Sovereign"
+  ],
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.0199,
+    -0.90082
+   ],
+   "drive": [
+    0.0,
+    -0.05305,
+    0.38574
+   ],
+   "pod": [
+    0.0,
+    0.23874,
+    -1.39157
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-engine"
+   ],
+   "pylonNames": [
+    "starboard-pylon"
+   ],
+   "root": [
+    0.2918,
+    -0.05305,
+    0.38574
+   ],
+   "tip": [
+    0.67644,
+    0.17906,
+    0.90302
+   ]
+  },
+  "notes": "The print model retains shallow molded markings beneath the custom registry.",
+  "sizeReference": {
+   "meters": 685,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 118.088148782
+  }
+ },
+ "prometheus": {
+  "name": "Prometheus",
+  "era": "Voyager",
+  "type": "Prometheus class",
+  "file": "prometheus.glb",
+  "author": "Martin",
+  "source": "https://www.printables.com/model/1016180-prometheus-prometheus-class",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Prometheus"
+  ],
+  "anchors": {
+   "saucer": [
+    -0.0,
+    0.03548,
+    0.36809
+   ],
+   "drive": [
+    -0.0,
+    -0.04435,
+    1.54649
+   ],
+   "pod": [
+    -0.0,
+    0.27623,
+    -0.74695
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-upper-engine"
+   ],
+   "pylonNames": [
+    "starboard-upper-pylon"
+   ],
+   "root": [
+    0.34212,
+    0.02008,
+    1.61921
+   ],
+   "tip": [
+    0.77293,
+    0.14992,
+    1.32524
+   ]
+  },
+  "nativeLayout": "quad",
+  "nativeStations": [
+   {
+    "root": [
+     0.34212,
+     0.02008,
+     1.61921
+    ],
+    "tip": [
+     0.77293,
+     0.14992,
+     1.32524
+    ],
+    "hand": 1,
+    "engine": "prometheus",
+    "pylon": "prometheus"
+   },
+   {
+    "root": [
+     -0.34212,
+     0.02008,
+     1.61921
+    ],
+    "tip": [
+     -0.77293,
+     0.14992,
+     1.32524
+    ],
+    "hand": -1,
+    "engine": "prometheus",
+    "pylon": "prometheus"
+   },
+   {
+    "root": [
+     0.34212,
+     -0.10925,
+     1.59095
+    ],
+    "tip": [
+     0.77293,
+     -0.23404,
+     1.31975
+    ],
+    "hand": 1,
+    "engine": "prometheus-lower",
+    "pylon": "prometheus-lower"
+   },
+   {
+    "root": [
+     -0.34212,
+     -0.10925,
+     1.59095
+    ],
+    "tip": [
+     -0.77293,
+     -0.23404,
+     1.31975
+    ],
+    "hand": -1,
+    "engine": "prometheus-lower",
+    "pylon": "prometheus-lower"
+   }
+  ],
+  "notes": "This preset shows the docked ship with all four nacelles.",
+  "sizeReference": {
+   "meters": 414,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 71.360141316
+  }
+ },
+ "prometheus-lower": {
+  "name": "Prometheus lower mounts",
+  "era": "Voyager",
+  "type": "Prometheus class",
+  "file": "prometheus.glb",
+  "author": "Martin",
+  "source": "https://www.printables.com/model/1016180-prometheus-prometheus-class",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "anchors": {
+   "saucer": [
+    -0.0,
+    0.03548,
+    0.36809
+   ],
+   "drive": [
+    -0.0,
+    -0.04435,
+    1.54649
+   ],
+   "pod": [
+    -0.0,
+    0.27623,
+    -0.74695
+   ]
+  },
+  "mountSpec": {
+   "engineNames": [
+    "starboard-lower-engine"
+   ],
+   "pylonNames": [
+    "starboard-lower-pylon"
+   ],
+   "root": [
+    0.34212,
+    -0.10925,
+    1.59095
+   ],
+   "tip": [
+    0.77293,
+    -0.23404,
+    1.31975
+   ]
+  },
+  "sizeReference": {
+   "meters": 414,
+   "basis": "published",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 71.360141316,
+   "parent": "prometheus"
+  }
+ },
+ "challenger": {
+  "name": "Challenger",
+  "era": "Next Generation · Wolf 359",
+  "type": "Challenger class",
+  "file": "challenger.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.13969,
+    -0.87028
+   ],
+   "drive": [
+    0.0,
+    -0.13969,
+    1.42066
+   ],
+   "pod": [
+    0.0,
+    0.01397,
+    -0.88425
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/challenger-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Challenger"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelle-top"
+   ],
+   "pylonNames": [
+    "nacelle-pylon-top",
+    "nacelle-mount-top"
+   ],
+   "root": [
+    0.0,
+    -0.06985,
+    1.37876
+   ],
+   "tip": [
+    0.0,
+    0.44701,
+    1.19716
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     -0.06985,
+     1.37876
+    ],
+    "tip": [
+     0.0,
+     0.44701,
+     1.19716
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     0.0,
+     -0.23748,
+     1.58829
+    ],
+    "tip": [
+     0.0,
+     -0.41908,
+     1.30891
+    ],
+    "hand": 1,
+    "engine": "challenger-ventral",
+    "pylon": "challenger-ventral"
+   }
+  ],
+  "nativeLayout": "stack",
+  "sizeReference": {
+   "meters": 390,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 67.210836971
+  }
+ },
+ "cheyenne": {
+  "name": "Cheyenne",
+  "era": "Next Generation · Wolf 359",
+  "type": "Cheyenne class",
+  "file": "cheyenne.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.00492,
+    -0.31256
+   ],
+   "drive": [
+    0.0,
+    -0.00492,
+    0.83595
+   ],
+   "pod": [
+    0.0,
+    0.22478,
+    -0.57508
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/cheyenne-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Cheyenne"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-dorsal-starboard"
+   ],
+   "pylonNames": [
+    "pylons-dorsal-starboard"
+   ],
+   "root": [
+    0.0,
+    0.38885,
+    0.75392
+   ],
+   "tip": [
+    1.31259,
+    0.42167,
+    1.31177
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     0.38885,
+     0.75392
+    ],
+    "tip": [
+     1.31259,
+     0.42167,
+     1.31177
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.0,
+     0.38885,
+     0.75392
+    ],
+    "tip": [
+     -1.31259,
+     0.42167,
+     1.31177
+    ],
+    "hand": -1
+   },
+   {
+    "root": [
+     0.0,
+     -0.3987,
+     0.75392
+    ],
+    "tip": [
+     1.31259,
+     -0.43151,
+     1.31177
+    ],
+    "hand": 1,
+    "engine": "cheyenne-ventral",
+    "pylon": "cheyenne-ventral"
+   },
+   {
+    "root": [
+     -0.0,
+     -0.3987,
+     0.75392
+    ],
+    "tip": [
+     -1.31259,
+     -0.43151,
+     1.31177
+    ],
+    "hand": -1,
+    "engine": "cheyenne-ventral",
+    "pylon": "cheyenne-ventral"
+   }
+  ],
+  "nativeLayout": "quad",
+  "sizeReference": {
+   "meters": 362,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 62.400701428
+  }
+ },
+ "freedom": {
+  "name": "Freedom",
+  "era": "Next Generation · Wolf 359",
+  "type": "Freedom class",
+  "file": "freedom.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.43143,
+    -0.6377
+   ],
+   "drive": [
+    0.0,
+    0.43143,
+    -0.6377
+   ],
+   "pod": [
+    0.0,
+    0.74152,
+    -1.19047
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/freedom-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Freedom"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelle",
+    "nacelle-deflector"
+   ],
+   "pylonNames": [
+    "neck",
+    "torpedo-module"
+   ],
+   "root": [
+    0.0,
+    0.43143,
+    -0.6377
+   ],
+   "tip": [
+    0.0,
+    -0.28312,
+    0.58917
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     0.43143,
+     -0.6377
+    ],
+    "tip": [
+     0.0,
+     -0.28312,
+     0.58917
+    ],
+    "hand": 1
+   }
+  ],
+  "nativeLayout": "single",
+  "sizeReference": {
+   "meters": 430,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 74.12248677
+  }
+ },
+ "new-orleans": {
+  "name": "New Orleans",
+  "era": "Next Generation · Wolf 359",
+  "type": "New Orleans class",
+  "file": "new-orleans.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.31158,
+    -0.62737
+   ],
+   "drive": [
+    0.0,
+    0.05963,
+    0.61561
+   ],
+   "pod": [
+    0.0,
+    0.47955,
+    -0.05627
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/new-orleans-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "New Orleans"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-starboard"
+   ],
+   "pylonNames": [
+    "pylons-starboard",
+    "nacelle-mounts-starboard"
+   ],
+   "root": [
+    0.0,
+    0.05963,
+    0.58202
+   ],
+   "tip": [
+    1.44454,
+    0.41237,
+    1.38827
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.0,
+     0.05963,
+     0.58202
+    ],
+    "tip": [
+     1.44454,
+     0.41237,
+     1.38827
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.0,
+     0.05963,
+     0.58202
+    ],
+    "tip": [
+     -1.44454,
+     0.41237,
+     1.38827
+    ],
+    "hand": -1
+   }
+  ],
+  "nativeLayout": "twin",
+  "sizeReference": {
+   "meters": 340,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 58.620174466
+  }
+ },
+ "niagara": {
+  "name": "Niagara",
+  "era": "Next Generation · Wolf 359",
+  "type": "Niagara class",
+  "file": "niagara.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.25264,
+    -0.39872
+   ],
+   "drive": [
+    0.0,
+    -0.01078,
+    1.38534
+   ],
+   "pod": [
+    0.0,
+    0.55198,
+    -0.75793
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/niagara-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive"
+  ],
+  "inventoryIds": [
+   "Niagara"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-galaxy-type-port-starboard-starboard"
+   ],
+   "pylonNames": [
+    "pylons-port-starboard-starboard"
+   ],
+   "root": [
+    0.21552,
+    0.0012,
+    1.38534
+   ],
+   "tip": [
+    0.90999,
+    0.56396,
+    1.46916
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.21552,
+     0.0012,
+     1.38534
+    ],
+    "tip": [
+     0.90999,
+     0.56396,
+     1.46916
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.21552,
+     0.0012,
+     1.38534
+    ],
+    "tip": [
+     -0.90999,
+     0.56396,
+     1.46916
+    ],
+    "hand": -1
+   },
+   {
+    "root": [
+     0.0,
+     -0.26222,
+     1.34942
+    ],
+    "tip": [
+     0.0,
+     -0.51367,
+     1.37337
+    ],
+    "hand": 1,
+    "engine": "niagara-ventral",
+    "pylon": "niagara-ventral"
+   }
+  ],
+  "nativeLayout": "triple",
+  "sizeReference": {
+   "meters": 480,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 82.765966788
+  }
+ },
+ "springfield": {
+  "name": "Springfield",
+  "era": "Next Generation · Wolf 359",
+  "type": "Springfield class",
+  "file": "springfield.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.14734,
+    -0.53736
+   ],
+   "drive": [
+    0.0,
+    0.13001,
+    1.75075
+   ],
+   "pod": [
+    0.0,
+    0.18201,
+    1.00538
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/springfield-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [
+   "saucer",
+   "hull",
+   "drive",
+   "pod"
+  ],
+  "inventoryIds": [
+   "Springfield"
+  ],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-starboard"
+   ],
+   "pylonNames": [
+    "stardrive-starboard",
+    "nacelle-mounts-starboard"
+   ],
+   "root": [
+    0.69337,
+    0.14734,
+    1.75075
+   ],
+   "tip": [
+    1.23072,
+    0.47669,
+    1.50807
+   ]
+  },
+  "nativeStations": [
+   {
+    "root": [
+     0.69337,
+     0.14734,
+     1.75075
+    ],
+    "tip": [
+     1.23072,
+     0.47669,
+     1.50807
+    ],
+    "hand": 1
+   },
+   {
+    "root": [
+     -0.69337,
+     0.14734,
+     1.75075
+    ],
+    "tip": [
+     -1.23072,
+     0.47669,
+     1.50807
+    ],
+    "hand": -1
+   }
+  ],
+  "nativeLayout": "twin",
+  "sizeReference": {
+   "meters": 325,
+   "basis": "estimated",
+   "source": "https://continuingmissionsta.com/wp-content/uploads/2021/11/Springfield-class-Cruiser-PDF-Draft.pdf",
+   "note": "Fan reconstruction of the Wolf 359 wreck. Published estimates differ.",
+   "metersPerUnit": 56.032348058
+  }
+ },
+ "challenger-ventral": {
+  "name": "Challenger ventral",
+  "era": "Next Generation · Wolf 359",
+  "type": "Challenger class",
+  "file": "challenger.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.13969,
+    -0.87028
+   ],
+   "drive": [
+    0.0,
+    -0.13969,
+    1.42066
+   ],
+   "pod": [
+    0.0,
+    0.01397,
+    -0.88425
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/challenger-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "nacelle-bottom"
+   ],
+   "pylonNames": [
+    "nacelle-pylon-bottom",
+    "nacelle-mount-bottom"
+   ],
+   "root": [
+    0.0,
+    -0.23748,
+    1.58829
+   ],
+   "tip": [
+    0.0,
+    -0.41908,
+    1.30891
+   ]
+  },
+  "sizeReference": {
+   "meters": 390,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 67.210836971,
+   "parent": "challenger"
+  }
+ },
+ "niagara-ventral": {
+  "name": "Niagara ventral",
+  "era": "Next Generation · Wolf 359",
+  "type": "Niagara class",
+  "file": "niagara.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    0.25264,
+    -0.39872
+   ],
+   "drive": [
+    0.0,
+    -0.01078,
+    1.38534
+   ],
+   "pod": [
+    0.0,
+    0.55198,
+    -0.75793
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/niagara-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-galaxy-type-ventral"
+   ],
+   "pylonNames": [
+    "pylon-ventral"
+   ],
+   "root": [
+    0.0,
+    -0.26222,
+    1.34942
+   ],
+   "tip": [
+    0.0,
+    -0.51367,
+    1.37337
+   ]
+  },
+  "sizeReference": {
+   "meters": 480,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 82.765966788,
+   "parent": "niagara"
+  }
+ },
+ "cheyenne-ventral": {
+  "name": "Cheyenne ventral",
+  "era": "Next Generation · Wolf 359",
+  "type": "Cheyenne class",
+  "file": "cheyenne.glb",
+  "anchors": {
+   "saucer": [
+    0.0,
+    -0.00492,
+    -0.31256
+   ],
+   "drive": [
+    0.0,
+    -0.00492,
+    0.83595
+   ],
+   "pod": [
+    0.0,
+    0.22478,
+    -0.57508
+   ]
+  },
+  "author": "Captain Mojo",
+  "source": "https://cults3d.com/en/3d-model/game/cheyenne-class-star-trek-starship-parts-kit-expansion",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "slots": [],
+  "inventoryIds": [],
+  "mountSpec": {
+   "engineNames": [
+    "nacelles-ventral-starboard"
+   ],
+   "pylonNames": [
+    "pylons-ventral-starboard"
+   ],
+   "root": [
+    0.0,
+    -0.3987,
+    0.75392
+   ],
+   "tip": [
+    1.31259,
+    -0.43151,
+    1.31177
+   ]
+  },
+  "sizeReference": {
+   "meters": 362,
+   "basis": "estimated",
+   "source": "https://www.ex-astris-scientia.org/schematics/size-annotations.htm",
+   "metersPerUnit": 62.400701428,
+   "parent": "cheyenne"
+  }
+ }
+}

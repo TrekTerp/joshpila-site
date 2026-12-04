@@ -1,0 +1,23 @@
+Star Trek donor geometry by Captain Mojo (Captain_Mojo / CaptainMojo).
+
+Constitution class and Constitution refit
+Star Trek Constitution Class Parts Kit, ConstitutionV3a, TOS and TMP.
+https://www.thingiverse.com/thing:3652210
+Author's download mirror: https://drive.google.com/drive/folders/1V5of7E6wKOaKDl0mNiBBgYNI1ZANrIPQ
+
+Galaxy class
+Galaxy class - Star Trek starship parts kit expansion.
+https://cults3d.com/en/3d-model/game/galaxy-class-star-trek-starship-parts-kit-expansion
+Author's download mirror: https://drive.google.com/drive/folders/1KCYBG-bjo7C0LwbJhCa_3yCrt7hmWRSg
+
+Miranda-class rollbar assembly
+Miranda class: Star Trek starship parts kit expansion #1, MirandaV3a.
+https://www.thingiverse.com/thing:3676227
+Author's download mirror: https://drive.google.com/drive/folders/1VgUzqbHWeCPEd9RT8ngM8fwIfLN9u-FP
+
+Captain Mojo distributes these models under Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Federation Shipyard adaptations of Captain Mojo's geometry, and their original surface treatments, are distributed under the same license. Changes include selecting and grouping native STL components, decimation for browser rendering, coordinate conversion, registration of attachment points, isolation of the Galaxy warp pylon assembly, and illustrative hull plating, colors and lighting materials. Source kits, high-resolution meshes and modeling notes are available at the author's links above.
+
+Star Trek and associated names and designs belong to their respective rights holders. This is an unofficial fan project.

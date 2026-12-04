@@ -1,0 +1,15 @@
+Atlas-A light cruiser and Atlas-B heavy explorer
+Original model designs by prasannax1, published in the Starship Designs repository.
+https://github.com/prasannax1/starships/tree/a2f799bfc00bb5433057ad2bc27f77a47a3e94c0
+https://prasannax1.github.io/starships/
+
+Source constructions
+Atlas-A uses src/unified/scout_full.scad, disk1.scad and engine1.scad.
+Atlas-B uses src/unified/command_full.scad, command.scad, disk2.scad and engine2.scad.
+Both depend on other src/unified and src/lib modules in the same repository.
+
+The author dedicated these original OpenSCAD models to the public domain under CC0 1.0 Universal.
+https://github.com/prasannax1/starships/blob/a2f799bfc00bb5433057ad2bc27f77a47a3e94c0/LICENSE
+https://creativecommons.org/publicdomain/zero/1.0/
+
+For Federation Shipyard the original constructions were separated into three structural modules. Curve tessellation was reduced and normals, UVs, original surface treatments, material groups and assembly sockets were added. A short centerline yoke on the Atlas-B drive joins its two pylon roots so it can attach to narrower engineering hulls. Atlas-A and Atlas-B are fan designs. This project has no affiliation with the Star Trek rights holders.

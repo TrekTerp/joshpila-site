@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132b38"><title>Federation Shipyard · Design bench</title>
+<meta name="description" content="Build a Federation starship from interchangeable 3D donor models.">
+<link rel="stylesheet" href="./style.css?v=physical-size-1"><link rel="icon" href="./delta.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.joshpila.com/workshop/federation-shipyard/"></head>
+<body>
+<header class="mast"><div class="mast-inner">
+  <a href="#bench" class="brand" aria-label="Federation Shipyard design bench"><img src="delta.svg" alt=""><strong>Federation Shipyard</strong></a>
+  <nav aria-label="Workspace"><button id="nav-bench" class="nav-item active">Design bench</button><button id="nav-fleet" class="nav-item">Fleet archive <span id="fleet-count">0</span></button><a class="nav-item inv-nav" href="./inventory.html">Ship inventory</a></nav>
+  <button id="credits" class="credit-link"><i data-icon="book"></i><span>Model credits</span></button>
+</div></header>
+<main id="bench">
+ <div class="workspace-title">
+  <div class="vessel-title"><div class="vessel-meta"><span class="registry" id="registry">NCC-1807</span><span class="meta-rule"></span><span id="designation">Constitution class</span></div>
+  <div class="name-line"><h1 id="ship-name">U.S.S. Meridian</h1><button class="bare pencil" id="edit-identity" title="Edit vessel name and registry" aria-label="Edit vessel name and registry"><i data-icon="pencil"></i></button></div><p id="fit-note" class="fit-note" hidden></p></div>
+  <div class="actions"><button class="action" id="export"><i data-icon="export"></i>Export 3D</button><button class="action primary" id="save"><i data-icon="save"></i>Save design</button></div>
+ </div>
+ <div class="desk">
+  <section class="viewport" aria-label="Starship assembly viewport">
+   <div id="space" class="space"><canvas id="stars" aria-hidden="true"></canvas><div id="webgl"></div><canvas id="software" hidden></canvas></div>
+   <div class="frame-corner tl"></div><div class="frame-corner tr"></div><div class="frame-corner bl"></div><div class="frame-corner br"></div>
+   <div class="hud-top"><span class="viewport-label"><span class="live-light"></span><span id="viewport-selection">Assembly view</span></span><div class="view-menu"><i data-icon="view"></i><select aria-label="Camera view" id="camera-view"><option value="orbit">Orbit</option><option value="top">Dorsal</option><option value="side">Profile</option><option value="front">Forward</option><option value="bottom">Ventral</option></select><i data-icon="chevron"></i></div></div>
+   <div id="load-status" class="load-status" role="status">Loading ship geometry…</div>
+   <div class="hud-bottom"><button id="explode" class="view-button" aria-pressed="false"><i data-icon="layers"></i><span>Exploded view</span></button><span class="orbit-hint">Drag to orbit <b>·</b> Right-drag to resize</span><div class="zoom-controls"><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="fit" title="Fit ship to view" aria-label="Fit ship to view"><i data-icon="fit"></i></button></div></div>
+  </section>
+  <section class="parts panel" aria-labelledby="parts-title"><div class="panel-heading"><h2 id="parts-title">Parts catalog</h2><i data-icon="catalog" class="heading-icon"></i></div><div id="slots" class="slots" role="group" aria-label="Component categories"></div>
+   <div id="catalog-pane"><div class="part-subhead"><h3 id="slot-title"></h3><span id="choices-count"></span></div>
+   <input class="part-filter" type="search" placeholder="Filter parts by donor" aria-label="Filter parts by donor" id="part-filter"><div id="choices" class="choices"></div>
+   <div class="assembly-foot"><span class="mini-mark"></span><span id="installed"></span></div>
+   </div>
+   <div id="catalog-scale-place"><section id="scale-editor" class="scale-editor" aria-labelledby="scale-name">
+    <div class="scale-head"><h3 id="scale-name">Part scale</h3><button id="reset-scale" type="button" class="text-button">Reset to 100%</button></div>
+    <div class="scale-controls"><input id="part-scale-slider" aria-label="Selected part scale" type="range" min="-6.65" max="6.65" step="0.01" value="0"><label class="scale-number"><input id="part-scale-number" aria-label="Selected part scale percent" inputmode="decimal" type="number" min="1" max="10000" step="0.1" value="100"><span>%</span></label></div>
+    <p id="part-dimensions"></p><a id="scale-reference"></a><p id="native-drive-scale-hint" class="rig-note" hidden>To resize one nacelle or pylon, open Propulsion mounts and edit the fitted layout.</p>
+   </section></div>
+   <button type="button" id="open-mounts" class="mount-open"><span><i data-icon="tools"></i> Propulsion mounts</span><small id="mount-summary">Donor fit</small></button>
+   <div id="mount-editor" hidden>
+    <div class="rig-heading"><h3>Propulsion mounts</h3><button id="close-mounts" class="text-button">Back to parts</button></div>
+    <label class="select-field">Layout<select id="rig-layout"></select></label>
+    <p id="native-message" class="rig-note"></p><button id="edit-fitted" class="action small">Edit fitted layout</button>
+    <div id="native-scale-place"></div>
+    <div id="adjust-mounts" hidden>
+     <div class="station-row"><label class="select-field">Station<select id="rig-station"></select></label><label id="mirror-control" class="mirror-control"><input type="checkbox" id="rig-mirror">Mirror pair</label></div>
+     <label class="select-field">Resize component<select id="scale-component"><option value="engine">Nacelle</option><option value="pylon">Pylon</option><option value="drive">Complete warp assembly</option></select></label>
+     <div class="style-row"><label class="select-field">Nacelle model<select id="engine-style"></select></label><label class="select-field">Pylon model<select id="pylon-style"></select></label></div>
+     <div id="station-scale-place"></div>
+     <fieldset><legend>Nacelle position</legend><div id="tip-controls"></div></fieldset>
+     <fieldset><legend>Pylon foot position</legend><div id="root-controls"></div></fieldset>
+     <details class="attitude"><summary>Nacelle angles &amp; pylon twist</summary><div id="angle-controls"></div></details>
+     <p class="rig-note">Positions are relative to the hull’s drive mount. The pylon connects its foot to the nacelle as you move either end.</p>
+     <button id="rig-reset" class="text-button">Restore donor fit</button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <section class="preset-area" aria-labelledby="preset-title"><div class="section-heading"><div><h2 id="preset-title">Donor ships</h2><p>Start with a complete ship, then swap individual assemblies.</p></div><button class="action small" id="shuffle"><i data-icon="shuffle"></i>Mix parts</button></div>
+ <div class="donor-search"><label for="find-donor">Find a donor ship</label><input id="find-donor" type="search" placeholder="Class, variant or series"><span id="donor-count"></span></div><div id="presets" class="presets"></div></section>
+</main>
+<main id="fleet" hidden><div class="workspace-title"><div><h1>Fleet archive</h1><p class="subcopy">Designs saved in this browser.</p></div><button class="action" id="return-bench"><i data-icon="tools"></i>Design bench</button></div><div id="saved-list" class="archive-grid"></div></main>
+<dialog id="dialog"><div class="dialog-inner"><div class="dialog-heading"><h2 id="dialog-title"></h2><button class="bare" id="dialog-close" aria-label="Close dialog"><i data-icon="x"></i></button></div><div id="dialog-content"></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js?v=physical-size-1"></script>
+<footer class="workshop-return"><a href="/artifact/workshop/">← Workshop</a></footer>
+</body></html>

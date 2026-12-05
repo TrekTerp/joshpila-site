@@ -105,10 +105,21 @@
 @media screen and (max-width:350px){.top .help{padding:4px}.top .print{padding:6px}.top .brand{font-size:21px}.transportRow,.transport{gap:3px}#mobileTools{padding:6px 7px}.transportRow .history button{padding:5px;min-width:31px}.editstatus #status{max-width:calc(100vw - 118px)}}
 @media print{#entryPad,.notetools,#closeTools{display:none!important}}
 @media screen{.engraved .sounding{fill:#2a8459;color:#2a8459}.engraved .sounding .notehead{filter:drop-shadow(0 0 11px #95cc68)}.pendingCue{fill:#468254;stroke:#468254;pointer-events:none}.pendingCue text{font-family:serif}}@media print{.pendingCue{display:none!important}}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.removeLineButton{display:inline-flex;align-items:center;font:500 12px var(--sans);color:#693b32;background:transparent;border:0;border-radius:4px;padding:6px 3px;margin-top:5px}
+.removeLineButton:hover,.tools [data-mode="erase"].active{background:#703b32;color:white}
+.eraseCursor .engraved g.note{cursor:crosshair}
+.eraseCursor .engraved g.note:hover,.eraseCursor .engraved g.note:hover .notehead{fill:#943f32;color:#943f32}
+.sheethead h1 [data-rename],.sheethead h1 .scoreTitleInput{display:inline-block;max-width:100%;padding:0 .08em;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;text-align:center;overflow-wrap:anywhere}
+.sheethead h1 [data-rename]{cursor:text}
+.sheethead h1 [data-rename]:hover,.sheethead h1 [data-rename]:focus-visible{text-decoration:underline dotted #78876f;text-decoration-thickness:1px;text-underline-offset:.14em}
+.sheethead h1 .scoreTitleInput{width:100%;outline:2px solid #54705c}
+.sheethead h1 [data-rename][hidden]{display:none}
+@media print{.sheethead h1 .scoreTitleInput{display:none!important}.sheethead h1 [data-rename],.sheethead h1 [data-rename][hidden]{display:inline!important;text-decoration:none!important;outline:none}}
 </style></head><body>
 <header class="top"><div class="brand"><svg class="mark" viewBox="0 0 38 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14h24M2 19h29M2 24h31M2 29h26"/></g><path d="M13 32 20 9l15-7-9 15-6 2-5 15z" fill="currentColor"/><path d="m19 21 11-13" stroke="#173e35" stroke-width="1.3"/></svg>Staff &amp; Verse</div><div class="linev"></div><nav class="filebar" aria-label="File"><button id="new" aria-label="New score" title="New score"></button><button id="open" aria-label="Open MusicXML" title="Open MusicXML"></button><button id="save" aria-label="Save MusicXML" title="Save MusicXML (Ctrl / Cmd + S)"></button></nav><div class="spacer"></div><button id="help" class="help iconOnly" title="Help & shortcuts" aria-label="Help and shortcuts"></button><button id="print" class="print" aria-label="Print score"></button></header>
 <div class="workspace" id="work"><aside class="sidebar" id="notationPanel" aria-label="Notation tools"><section class="sideblock"><div class="paneltitle"><h2>Notation</h2><button id="closeTools" type="button">Done</button></div><div class="tools" id="modes"></div><p class="toolhint" id="hint"></p><span class="smallLabel">Duration</span><div id="rhythm" class="rhythm"></div><div class="switches" id="switches"></div><span class="smallLabel">Accidental</span><div class="accs" id="accs"></div></section>
-<section class="sideblock"><div class="between"><h3 style="margin:0">Ensemble</h3><button class="linkbtn" id="addpart" title="Add a voice or instrument" aria-label="Add part"></button></div><div class="parts" id="partList"></div><div class="parttools" id="partTools"></div></section>
+<section class="sideblock"><div class="between"><h3 style="margin:0">Ensemble</h3><button class="linkbtn" id="addpart" title="Add a voice or instrument" aria-label="Add part"></button></div><div class="parts" id="partList"></div><div class="parttools" id="partTools"></div><button type="button" class="removeLineButton" id="removeLine">Remove line…</button></section>
 <section class="sideblock settings"><h3>Score settings</h3><button id="transpose"><span class="inline" id="transLabel"></span><span class="value" id="keyname"></span></button><button id="details"><span class="inline" id="detailsLabel"></span><span class="value" id="metername"></span></button><button id="addbar"><span class="inline" id="addbarLabel"></span><span class="value" id="bars"></span></button></section><div class="sidefoot"><b></b><span id="draft">Local draft</span></div></aside>
 <main class="desk"><div class="deskbar">
 <div class="transportRow">
@@ -2178,20 +2189,58 @@ function change(fn,message){
  }finally{localMeasures=null;entryFeedback=null}
 }
 function undo(redo=false){const source=redo?redoStack:undoStack,target=redo?undoStack:redoStack;if(!source.length)return;stopAudio();remember(target,appState());restore(source.pop());autosave();render()}
+function tiedChain(hit){
+ const {p,e}=hit;
+ const hasTie=(x,type)=>ch(x.n,'tie').some(n=>n.getAttribute('type')===type)||ch(child(x.n,'notations')||x.n,'tied').some(n=>n.getAttribute('type')===type);
+ if(!e.p||(!hasTie(e,'start')&&!hasTie(e,'stop')))return [hit];
+ const matches=[];let start=0;
+ for(const m of p.ms){
+  for(const x of m.events)if(x.st===e.st&&x.v===e.v&&x.p&&!x.grace&&MIDI(x.p)===MIDI(e.p))matches.push({m,e:x,at:start+x.t});
+  start+=m.len;
+ }
+ matches.sort((a,b)=>a.at-b.at);
+ let lo=matches.findIndex(x=>x.e===e),hi=lo;
+ if(lo<0)return [hit];
+ function joins(a,b){return eq(a.at+a.e.len,b.at)&&hasTie(a.e,'start')&&hasTie(b.e,'stop')}
+ while(lo>0&&joins(matches[lo-1],matches[lo]))lo--;
+ while(hi+1<matches.length&&joins(matches[hi],matches[hi+1]))hi++;
+ return matches.slice(lo,hi+1);
+}
 function removeSelected(){
- const a=getEvent();if(!a||a.e.rest){toast('Select a note to delete.');return}
+ const hit=getEvent();if(!hit||hit.e.rest){toast('Select a note to delete.');return}
  change(()=>{
- const {p,e}=a,all=p.ms.flatMap(m=>m.events.filter(x=>x.st===e.st&&x.v===e.v&&x.p&&MIDI(x.p)===MIDI(e.p)).map(x=>({m,e:x})));
- let lo=all.findIndex(x=>x.e.n===e.n),hi=lo;const has=(e,t)=>ch(e.n,'tie').some(n=>n.getAttribute('type')===t);
- while(lo>0&&has(all[lo].e,'stop')&&has(all[lo-1].e,'start'))lo--;
- while(hi+1<all.length&&has(all[hi].e,'start')&&has(all[hi+1].e,'stop'))hi++;
- for(const {m,e:x} of all.slice(lo,hi+1)){const neighbors=m.events.filter(z=>z!==x&&z.st===x.st&&z.v===x.v&&eq(z.t,x.t)&&z.p&&!z.grace);
- if(neighbors.length){if(!x.chord)child(neighbors[0].n,'chord')?.remove();x.n.remove()}
- else{if(x.grace){x.n.remove();continue}const r=makeNote(null,x.len,x.st,x.v,m.ctx.div,{full:eq(x.len,m.len)});if(child(x.n,'time-modification')){for(const c of x.n.children)if(['time-modification','type','dot','notations'].includes(c.localName)){if(c.localName==='type'||c.localName==='dot')ch(r,c.localName).forEach(x=>x.remove());r.insertBefore(c.cloneNode(true),c.localName==='notations'?null:child(r,'staff'))}}x.n.replaceWith(r)}}
- localMeasures=new Map();const changed=new Set(all.slice(lo,hi+1).map(item=>item.m.index));for(const idx of changed)beamMeasure(refreshMeasure(p,idx),e.st,e.v);
- tidySplitAfterDelete(p,e.st,e.v,changed);
- cursor={m:a.m.index,t:e.t};selected='';
- },'Note cleared.');
+  const {p,e}=hit,chain=tiedChain(hit),changed=new Set();
+  for(const {m,e:x} of chain){
+   changed.add(m.index);
+   const index=m.events.indexOf(x),next=m.events[index+1];
+   if(x.chord||x.grace||next?.chord){
+    if(!x.chord&&next?.chord){
+     child(next.n,'chord')?.remove();
+     const diff=(x.grace?0:x.len)-(next.grace?0:next.len);
+     if(!eq(diff,0)){
+      let last=index+1;while(m.events[last+1]?.chord)last++;
+      const shift=elem(diff>0?'forward':'backup');shift.append(elem('duration',+(Math.abs(diff)*x.div).toFixed(8)));
+      m.events[last].n.after(shift);
+     }
+    }
+    x.n.remove();continue;
+   }
+   const rest=makeNote(null,x.len,x.st,x.v,x.div,{full:eq(x.len,m.len)});
+   if(child(x.n,'time-modification')){
+    for(const k of ['type','dot'])for(const n of ch(rest,k))n.remove();
+    for(const n of x.n.children)if(['type','dot','time-modification'].includes(n.localName))rest.insertBefore(n.cloneNode(true),child(rest,'staff'));
+    for(const n of ch(x.n,'notations')){
+     const marks=elem('notations');
+     for(const t of ch(n,'tuplet'))marks.append(t.cloneNode(true));
+     if(marks.children.length)rest.append(marks);
+    }
+   }
+   x.n.replaceWith(rest);
+  }
+  localMeasures=new Map();for(const i of changed)beamMeasure(refreshMeasure(p,i),e.st,e.v);
+  tidySplitAfterDelete(p,e.st,e.v,changed);
+  cursor={m:hit.m.index,t:e.t};selected='';
+ },'Note deleted.');
 }
 function interval(target,dir){
  const c=concert(),ns=KEYS[target+7],os=KEYS[c.key+7],oldStep=STEPS.indexOf(os[0]),newStep=STEPS.indexOf(ns[0]);
@@ -2236,6 +2285,7 @@ function transposeScore(target,dir){
 
 
 const paths={
+ erase:'m3 14 10-10 7 7-10 10H8l-5-5z M8 9l7 7 M9 21h12',
  new:'M5 3h9l5 5v13H5z M14 3v6h5 M9 15h6 M12 12v6',open:'M3 8V5h7l2 3h8v3 M3 20l3-10h16l-3 10z',save:'M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8',print:'M7 9V3h10v6 M7 17H4V9h16v8h-3 M7 14h10v7H7z M16.5 11.5h.5',help:'M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1.5-1 2.2 M12 17h.01',circle:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',select:'M5 3l13 10-7 1-3 7z',write:'m4 16 11-11 4 4L8 20l-5 1z M13 7l4 4',lyrics:'M3 5h14 M10 5v15 M6 20h8 M17 12h5 M19.5 12v8',plus:'M12 5v14 M5 12h14',minus:'M5 12h14',undo:'m8 5-5 5 5 5 M4 10h10a6 6 0 0 1 0 12',redo:'m16 5 5 5-5 5 M20 10h-10a6 6 0 0 0 0 12',play:'M7 4l13 8-13 8z',stop:'M6 6h12v12H6z',voice:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M8 22h8',piano:'M2 5h20v14H2z M6 5v8 M10 5v8 M14 5v8 M18 5v8 M7 13v6 M12 13v6 M17 13v6',music:'M8 17V6l12-3v12 M8 9l12-3 M8 16c-5-2-8 5-3 5 2 0 3-2 3-4 M20 14c-5-2-8 5-3 5 2 0 3-2 3-4',transpose:'M3 7h15l-4-4 M21 17H6l4 4 M18 7l-4 4 M6 17l4-4',settings:'M3 6h7m5 0h6 M3 12h11m4 0h3 M3 18h3m6 0h9 M10 3v6 M15 9v6 M8 15v6',bars:'M3 5v14 M21 5v14 M3 8h18 M3 12h18 M3 16h18 M12 5v14',score:'M3 4h14v16H3z M20 7v15H7 M6 8h8 M6 11h8 M6 14h8',close:'M5 5l14 14 M19 5 5 19',dot:'M11 12h.1',chord:'M8 16V4 M8 15c-4-2-7 3-4 4s4-2 4-3 M8 10c-4-2-7 3-4 4s4-2 4-3',rest:'m9 3 6 5-4 5 5 3c-8-2-8 1-4 5-9-5-8-9-2-10L7 8z',entry:'M3 6h18 M3 11h15 M3 16h18 M10 18l4-14',note:'M14 4v13c-1 5-9 5-9 1 0-3 5-5 9-3 M14 4c2 5 5 3 5 8',tools:'M3 5h18 M3 12h18 M3 19h18'};
 const icon=(k)=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${k==='help'?paths.circle+' ':''}${paths[k]||''}"/></svg>`;
 function symbol(d){const open=d>=2,flagCount=d===.5?1:d===.25?2:0;return `<svg viewBox="0 0 24 30" aria-hidden="true"><g stroke="currentColor" stroke-width="1.65" fill="none">${d===4?'<ellipse cx="12" cy="17" rx="6.5" ry="3.9"/><ellipse cx="12" cy="17" rx="2.4" ry="3.8" fill="currentColor" transform="rotate(-20 12 17)"/>':`<ellipse cx="9.4" cy="22.2" rx="4.5" ry="3.2" transform="rotate(-22 9.4 22.2)" fill="${open?'none':'currentColor'}"/><path d="M13.5 21.3V3.5"/>${Array.from({length:flagCount},(_,i)=>`<path d="M13.5 ${4+i*5}c0 3 8 5 5 12"/>`).join('')}`}</g></svg>`}
@@ -2244,8 +2294,8 @@ const option=(v,name,on=false)=>`<option value="${escapeHTML(v)}"${on?' selected
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4300)}
 function controls(){
  const a=active();if(!a)return;const uiFocus=uiRememberFocus();
- $('modes').innerHTML=[['select','Select'],['write','Write'],['lyrics','Lyrics']].map(([v,n])=>`<button data-mode="${v}" class="${v===mode?'active':''}" aria-pressed="${v===mode}">${icon(v)}${n}</button>`).join('');
- $('hint').textContent=splitArmed?'Split the next note. Drag its head to a new pitch, or tap a pitch above or below it.':{select:'Drag a note to change pitch. Shift-drag to add a second voice for that note.',write:'Hold Shift to add harmony over existing notes. On an empty beat, Shift-click places the note there.',lyrics:'Click a note to attach words. Hyphens split a word across notes.'}[mode];
+ $('modes').innerHTML=[['select','Select'],['write','Write'],['lyrics','Lyrics'],['erase','Delete']].map(([v,n])=>`<button data-mode="${v}" class="${v===mode?'active':''}" aria-pressed="${v===mode}">${icon(v)}${n}</button>`).join('');
+ $('hint').textContent=splitArmed?'Split the next note. Drag its head to a new pitch, or tap a pitch above or below it.':{erase:'Click noteheads to delete them. A rest keeps the beat. Press Esc to return to Select.',select:'Drag a note to change pitch. Shift-drag to add a second voice for that note.',write:'Hold Shift to add harmony over existing notes. On an empty beat, Shift-click places the note there.',lyrics:'Click a note to attach words. Hyphens split a word across notes.'}[mode];
  $('rhythm').innerHTML=[4,2,1,.5,.25].map((d,i)=>`<button title="${['Whole','Half','Quarter','Eighth','Sixteenth'][i]} note (${5-i})" aria-label="${['Whole','Half','Quarter','Eighth','Sixteenth'][i]} note" aria-pressed="${d===duration}" data-d="${d}" class="${d===duration?'active':''}">${symbol(d)}</button>`).join('');
  $('switches').innerHTML=[['dotted','Dotted',dotted],['rest','Rest',restEntry],['chord','Chord',chordEntry],['split','Split',splitArmed]].map(([v,n,on])=>`<button data-switch="${v}" class="${on?'active':''}" aria-pressed="${on}">${v==='split'?'':v==='dotted'?'•':icon(v)} ${n}</button>`).join('');
  $('accs').innerHTML=[['auto','Auto','Follow the key and measure'],[-1,'♭','Flat'],[0,'♮','Natural'],[1,'♯','Sharp']].map(([k,n,tip])=>`<button data-acc="${k}" aria-label="${tip}" title="${tip}" class="${String(k)===acc?'active':''}" aria-pressed="${String(k)===acc}">${n}</button>`).join('');
@@ -2258,7 +2308,7 @@ function controls(){
  const at=getEvent(),s=at?`${at.e.p?pname(at.e.p):'Rest'} · ${val(at.e.n,'type',at.e.rest?'measure':'note')}${child(at.e.n,'dot')?' · dotted':''}`:'Entry cursor';
  const where=mode==='select'&&at?{m:at.m.index,t:at.e.t}:cursor;
  $('status').textContent=`${a.name}${m.ctx.staves>1?' · staff '+staff:''}${layerIds(a,staff).length>1?' · '+layerName(a,staff,voice):''}  /  Bar ${a.ms[where.m]?.bar.getAttribute('number')??where.m+1}, beat ${+(1+where.t*m.ctx.unit/4).toFixed(3)}  /  ${s}${layoutPending?' · Updating notation…':''}`;
- $('pages').className='pages '+({select:'selectCursor',write:'writeCursor',lyrics:'lyricCursor'}[mode]);highlight();positionMark();uiSyncControls(uiFocus);
+ $('pages').className='pages '+({select:'selectCursor',write:'writeCursor',lyrics:'lyricCursor',erase:'eraseCursor'}[mode]);highlight();positionMark();uiSyncControls(uiFocus);
 }
 function highlight(){focusedElement?.classList.remove('focused');focusedElement=null;if(selected){const n=document.getElementById(selected);if(n&&n.closest('.engraved')){n.classList.add('focused');focusedElement=n}}}
 function switchPart(p,st=1,v=null){activePart=p.id;staff=st;voice=v||p.ms[Math.min(cursor.m,p.ms.length-1)].events.find(e=>e.st===st)?.v||String(st);selected='';cursor.m=Math.min(cursor.m,p.ms.length-1);if(cursor.t>=p.ms[cursor.m].len)cursor.t=0}
@@ -2401,10 +2451,10 @@ function tempoForPart(doc,source,toDiv){
  for(const n of $$(out,'offset'))n.textContent=+(Number(n.textContent)*toDiv/source.div).toFixed(8);
  return out;
 }
-function inheritPartTempos(doc,part){
+function inheritPartTempos(doc,part,target=child(doc.documentElement,'part'),sources=model){
  if(model.length<2)return;
- const bars=ch(child(doc.documentElement,'part'),'measure');
- const sourceParts=model.filter(p=>p!==part&&p.part.querySelector('sound[tempo],metronome'));
+ const bars=ch(target,'measure');
+ const sourceParts=sources.filter(p=>p!==part&&p.part.querySelector('sound[tempo],metronome'));
  for(const m of part.ms){
   const target=bars[m.index];if(!target)continue;
   const already=new Set(tempoEvents(m).map(e=>e.key));
@@ -2503,7 +2553,7 @@ function sheetPlan(raw,ps){
   if(page.meta!==stamp){
    page.meta=stamp;const head=page.article.firstElementChild;
    head.className='sheethead'+(i?' continuation':'');
-   head.innerHTML=`<div class="overline"><span>${escapeHTML(i?ttl:label)}</span><span>${escapeHTML(i?label:`${ps.length} ${ps.length===1?'part':'parts'} · ${ps[0].ms.length} ${ps[0].ms.length===1?'bar':'bars'}`)}</span></div>${i?'':`<h1>${escapeHTML(ttl)}</h1>${sub?`<div class="sheetsub">${escapeHTML(sub)}</div>`:''}<div class="byline">${escapeHTML(by)}</div>`}`;
+   head.innerHTML=`<div class="overline"><span>${escapeHTML(i?ttl:label)}</span><span>${escapeHTML(i?label:`${ps.length} ${ps.length===1?'part':'parts'} · ${ps[0].ms.length} ${ps[0].ms.length===1?'bar':'bars'}`)}</span></div>${i?'':`<h1><button type="button" data-rename title="Rename score" aria-label="Rename score: ${escapeHTML(ttl)}">${escapeHTML(ttl)}</button></h1>${sub?`<div class="sheetsub">${escapeHTML(sub)}</div>`:''}<div class="byline">${escapeHTML(by)}</div>`}`;
    page.article.lastElementChild.innerHTML=`<span>${escapeHTML(ttl)} · ${escapeHTML(label)}</span><span>${String(i+1).padStart(2,'0')} / ${String(raw.length).padStart(2,'0')}</span>`;
   }
   return ()=>{if(page.raw===svg)return;const vector=safeSvg(svg);page.body.replaceChildren(vector);page.raw=svg};
@@ -2614,7 +2664,7 @@ function transDialog(){
 function detailsDialog(){
  modal('Score details',field('Title',inp('editTitle',title(),'required maxlength="160"'))+field('Subtitle',inp('editSub',subtitle(),'maxlength="160"'))+field('Composer',inp('editBy',composer(),'maxlength="160"'))+pair(field('Initial tempo (♩/min)',inp('editTempo',tempo(),'required type="number" min="20" max="320"')),field('Paper',sel('paper',option('Letter','US Letter',format==='Letter')+option('A4','A4',format==='A4')))),'Apply',()=>{
  const paper=$('paper').value,ok=change(()=>{
- const root=xml.documentElement;let work=child(root,'work');if(!work){work=elem('work');root.prepend(work)}setChild(work,'work-title',$('editTitle').value.trim()||'Untitled score',['opus']);
+ const root=xml.documentElement;setScoreTitle($('editTitle').value.trim()||'Untitled score');
  let ident=child(root,'identification');if(!ident){ident=elem('identification');root.insertBefore(ident,Array.from(root.children).find(x=>['defaults','credit','part-list'].includes(x.localName))||null)}
  let by=ident.querySelector('creator[type="composer"]');if(!by){by=elem('creator');by.setAttribute('type','composer');ident.prepend(by)}by.textContent=$('editBy').value.trim();
  let misc=child(ident,'miscellaneous');if(!misc){misc=elem('miscellaneous');ident.append(misc)}let sub=Array.from(misc.children).find(n=>n.getAttribute('name')==='staff-and-verse-subtitle');if(!sub){sub=elem('miscellaneous-field');sub.setAttribute('name','staff-and-verse-subtitle');misc.append(sub)}sub.textContent=$('editSub').value.trim();
@@ -2642,7 +2692,7 @@ function lyricDialog(a){
  },'Lyrics placed.'));
  const fill=()=>{$('words').value=val(ch(getEvent(startId)?.e.n,'lyric').find(n=>(n.getAttribute('number')||'1')===$('verseNo').value),'text');$('words').focus();$('words').select()};$('verseNo').onchange=fill;fill();
 }
-function helpDialog(){modal('Using Staff & Verse',`<div class="helpbody"><h3>Write on the page</h3><p>Choose <b>Write</b>, a duration, and a staff position. The first note in an empty voice or measure starts on beat one. For an opening rest, hold <kbd>Shift</kbd> while clicking the later beat, or use Select to set the entry cursor before writing. After the first note, horizontal placement chooses the beat. Vertical placement chooses the written pitch. <b>Auto</b> follows the key and earlier accidentals in the bar. Notes crossing a barline are tied automatically.</p><p>Click a beat, then type <kbd>A</kbd>–<kbd>G</kbd> for successive notes. <kbd>[</kbd> / <kbd>]</kbd> lower or raise the entry octave. <kbd>1</kbd>–<kbd>5</kbd> choose sixteenth through whole notes. <kbd>.</kbd> toggles a dot. <kbd>R</kbd> enters a rest.</p><h3>Edit notes and words</h3><p>With <b>Select</b>, drag a notehead vertically to change its pitch while keeping its duration and attached words. Press <kbd>Esc</kbd> to cancel a drag. Click a note to select it. <kbd>←</kbd> / <kbd>→</kbd> move through its voice. <kbd>Delete</kbd> clears the chosen pitch or tied chain. <kbd>L</kbd> opens lyrics. In Write mode, <b>Chord</b> adds a pitch to an existing note at its onset.</p><h3>Split a melody for a passage</h3><p>Hold <kbd>Shift</kbd> and drag a notehead up or down to add a second pitch of the same length. For a different rhythm, choose a duration and Shift-click above or below the melody, or use Shift with the letter keys in Write mode. Keep Shift down to continue the split across beats. Release it to write the original voice again. On touchscreens, tap <b>Split</b> before each added note. Shift-click on empty space still lets you start on a later beat.</p><h3>Parts and keys</h3><p>Add instruments with the plus beside <b>Ensemble</b>. Choose <b>+ Voice</b> to add an independent line on the current staff. The two-staff SATB template pairs soprano with alto and tenor with bass. Pick the active voice before writing notes or lyrics. The score uses written pitch. <b>Transpose</b> shifts all pitched parts to the chosen concert key and preserves key changes. Select a part from <b>Full score</b> to print or hear just that part.</p><h3>Files and printing</h3><p>Open partwise MusicXML or compressed MXL. <b>Save</b> downloads the complete score as .musicxml. A browser draft is kept locally when storage is available. <b>Print</b> prints the current view or saves it as PDF. Choose Letter or A4 in Score details.</p><p>Imported notation stays in the score. Direct rhythm entry supports regular pitched measures. Complex tuplets and mid-measure changes can be viewed and printed.</p><p><small>Engraved with Verovio 6.4.1. Library notices and source references are included in this HTML.</small></p></div>`)}
+function helpDialog(){modal('Using Staff & Verse',`<div class="helpbody"><h3>Write on the page</h3><p>Choose <b>Write</b>, a duration, and a staff position. The first note in an empty voice or measure starts on beat one. For an opening rest, hold <kbd>Shift</kbd> while clicking the later beat, or use Select to set the entry cursor before writing. After the first note, horizontal placement chooses the beat. Vertical placement chooses the written pitch. <b>Auto</b> follows the key and earlier accidentals in the bar. Notes crossing a barline are tied automatically.</p><p>Click a beat, then type <kbd>A</kbd>–<kbd>G</kbd> for successive notes. <kbd>[</kbd> / <kbd>]</kbd> lower or raise the entry octave. <kbd>1</kbd>–<kbd>5</kbd> choose sixteenth through whole notes. <kbd>.</kbd> toggles a dot. <kbd>R</kbd> enters a rest.</p><h3>Edit notes and words</h3><p>Click the score title to rename it. Enter saves and Escape cancels. Choose <b>Delete</b> to erase notes by clicking their heads. On a shared unison, the voice picker chooses the note to erase. Undo restores an edit.</p><p>With <b>Select</b>, drag a notehead vertically to change its pitch while keeping its duration and attached words. Press <kbd>Esc</kbd> to cancel a drag. Click a note to select it. <kbd>←</kbd> / <kbd>→</kbd> move through its voice. <kbd>Delete</kbd> clears the chosen pitch or tied chain. <kbd>L</kbd> opens lyrics. In Write mode, <b>Chord</b> adds a pitch to an existing note at its onset.</p><h3>Split a melody for a passage</h3><p>Hold <kbd>Shift</kbd> and drag a notehead up or down to add a second pitch of the same length. For a different rhythm, choose a duration and Shift-click above or below the melody, or use Shift with the letter keys in Write mode. Keep Shift down to continue the split across beats. Release it to write the original voice again. On touchscreens, tap <b>Split</b> before each added note. Shift-click on empty space still lets you start on a later beat.</p><h3>Parts and keys</h3><p>Add instruments with the plus beside <b>Ensemble</b>. To remove a voice, staff, or instrument across the score, select it in Ensemble and choose <b>Remove line</b>. Choose <b>+ Voice</b> to add an independent line on the current staff. The two-staff SATB template pairs soprano with alto and tenor with bass. Pick the active voice before writing notes or lyrics. The score uses written pitch. <b>Transpose</b> shifts all pitched parts to the chosen concert key and preserves key changes. Select a part from <b>Full score</b> to print or hear just that part.</p><h3>Files and printing</h3><p>Open partwise MusicXML or compressed MXL. <b>Save</b> downloads the complete score as .musicxml. A browser draft is kept locally when storage is available. <b>Print</b> prints the current view or saves it as PDF. Choose Letter or A4 in Score details.</p><p>Imported notation stays in the score. Direct rhythm entry supports regular pitched measures. Complex tuplets and mid-measure changes can be viewed and printed.</p><p><small>Engraved with Verovio 6.4.1. Library notices and source references are included in this HTML.</small></p></div>`)}
 function xmlText(bytes){
  let encoding='utf-8';
  if(bytes[0]===255&&bytes[1]===254||bytes[0]===60&&bytes[1]===0)encoding='utf-16le';
@@ -2944,6 +2994,230 @@ function engraveSplitPassages(p,m){
  }
 }
 
+function setScoreTitle(name){
+ const root=xml.documentElement,old=title();
+ if(name===old)return;
+ const work=child(root,'work'),workTitle=work&&child(work,'work-title'),movement=child(root,'movement-title');
+ if(workTitle)workTitle.textContent=name;
+ else if(movement)movement.textContent=name;
+ else{const container=work||elem('work');if(!work)root.prepend(container);setChild(container,'work-title',name,['opus'])}
+ for(const credit of ch(root,'credit')){
+  const words=ch(credit,'credit-words');
+  if(ch(credit,'credit-type').some(n=>n.textContent==='title')&&words.length===1&&words[0].textContent.trim()===old)words[0].textContent=name;
+ }
+}
+function editTitleOnPage(button){
+ const input=document.createElement('input');
+ input.type='text';input.value=title();input.maxLength=Math.max(160,input.value.length);input.required=true;
+ input.className='scoreTitleInput';input.setAttribute('aria-label','Score title');
+ button.hidden=true;button.after(input);input.focus();input.select();
+ let finished=false;
+ function finish(save,focus){
+  if(finished)return;
+  finished=true;const value=input.value.trim();input.remove();button.hidden=false;
+  if(save&&value&&value!==title())change(()=>setScoreTitle(value),'Score renamed.');
+  if(focus)$('pages').querySelector('[data-rename]')?.focus({preventScroll:true});
+ }
+ input.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();if(!input.value.trim()){input.setCustomValidity('Enter a score title.');input.reportValidity();return}finish(true,true)}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false,true)}
+ };
+ input.oninput=()=>input.setCustomValidity('');
+ input.onblur=()=>finish(true,false);
+}
+
+function availableRemovals(p,st,v){
+ const layers=layerIds(p,st),permanent=layers.filter(id=>!splitDefinition(p,st,id));
+ const choices=[];
+ if(permanent.length>1||splitDefinition(p,st,v))choices.push(['voice',layerName(p,st,v)+' (voice)']);
+ if(p.ms.some(m=>m.ctx.staves>1))choices.push(['staff',p.name+' · Staff '+st]);
+ if(model.length>1)choices.push(['part',p.name+' (entire part)']);
+ if(!choices.length||model.length===1&&p.ms.every(m=>m.ctx.staves===1))choices.push(['clear','Clear notes on this staff']);
+ return choices;
+}
+function removeLineDialog(){
+ const p=active(),count=p.ms.reduce((n,m)=>Math.max(n,m.ctx.staves),1),targets=[];
+ function add(kind,st,v,label){
+  const current=st===staff&&(kind!=='voice'||v===voice);
+  targets.push({kind,st,v,label,key:current||kind==='part'||kind==='clear'?kind:kind+'-'+targets.length});
+ }
+ for(let st=1;st<=count;st++){
+  const ids=layerIds(p,st),permanent=ids.filter(id=>!splitDefinition(p,st,id));
+  for(const id of ids)if(permanent.length>1||splitDefinition(p,st,id))
+   add('voice',st,id,(count>1?'Staff '+st+' · ':'')+layerName(p,st,id)+' (voice)');
+  if(count>1)add('staff',st,'',p.name+' · Staff '+st);
+ }
+ if(model.length>1)add('part',staff,voice,p.name+' (entire part)');
+ if(model.length===1&&count===1)add('clear',staff,voice,'Clear notes on this staff');
+ const pick=targets.find(t=>t.key==='voice')||targets.find(t=>t.kind==='voice'&&t.st===staff)||targets.find(t=>t.key==='staff')||targets[0];
+ const chosen=()=>targets.find(t=>t.key===$('lineTarget').value);
+ modal('Remove a line',field('Line to remove',sel('lineTarget',targets.map(t=>option(t.key,t.label,t===pick)).join('')))+'<p id="lineImpact"></p>','Remove',()=>{
+  const t=chosen();return change(()=>removeScoreLine(p,t.st,t.v,t.kind),t.kind==='clear'?'Staff cleared.':'Line removed.');
+ });
+ const describe=()=>{
+  const {kind,st,v}=chosen(),name=layerName(p,st,v),hasChildren=p.layerDefs.some(r=>r.staff===st&&r.divisiOf===v);
+  $('lineImpact').textContent=({
+   voice:'Remove '+name+' and its lyrics from every measure of '+p.name+'.'+(hasChildren?' This also removes its temporary divisi notes.':''),
+   staff:'Remove staff '+st+' of '+p.name+', including its voices and lyrics, from every measure.',
+   part:'Remove the entire '+p.name+' part from the score, including its staves, notes, and lyrics.',
+   clear:'Clear all notes, lyrics, and additional voices on this staff. Keep its measures, clef, and score settings.'
+  })[kind]+' You can undo this edit.';
+  $('actions').lastElementChild.textContent=kind==='clear'?'Clear notes':'Remove '+kind;
+ };
+ $('lineTarget').onchange=describe;describe();
+}
+function removeEmptyGroups(list){
+ const opened=new Map();
+ for(const n of Array.from(list.children)){
+  if(n.localName==='score-part'){for(const g of opened.values())g.used=true;continue}
+  if(n.localName!=='part-group')continue;
+  const k=n.getAttribute('number')||'1';
+  if(n.getAttribute('type')==='start')opened.set(k,{start:n,used:false});
+  else if(n.getAttribute('type')==='stop'){
+   const g=opened.get(k);if(g&&!g.used){g.start.remove();n.remove()}opened.delete(k);
+  }
+ }
+}
+function renumberStaffNode(n,removed,attribute,defaultNumber){
+ const raw=n.getAttribute(attribute);
+ if(raw===null&&defaultNumber===undefined)return;
+ const index=raw===null?defaultNumber:Number(raw);
+ if(index===removed)n.remove();
+ else if(index>removed)n.setAttribute(attribute,String(index-1));
+}
+function adjustStaffAttributes(n,removed){
+ if(n.localName==='print'){
+  for(const layout of ch(n,'staff-layout'))renumberStaffNode(layout,removed,'number',1);
+  return;
+ }
+ const count=child(n,'staves');if(count&&Number(count.textContent)>=removed)count.textContent=Math.max(1,Number(count.textContent)-1);
+ for(const el of Array.from(n.children)){
+  if(el.localName==='clef')renumberStaffNode(el,removed,'number',1);
+  else if(['key','time','transpose','staff-details','measure-style','for-part'].includes(el.localName))renumberStaffNode(el,removed,'number');
+  else if(el.localName==='part-symbol'){
+   if(count&&Number(count.textContent)===1){el.remove();continue}
+   for(const attr of ['top-staff','bottom-staff'])if(el.hasAttribute(attr)){
+    const old=Number(el.getAttribute(attr));if(old>removed||old===removed&&attr==='bottom-staff')el.setAttribute(attr,String(Math.max(1,old-1)));
+   }
+  }
+ }
+}
+function keepDirection(n){
+ return !!n.querySelector('metronome,rehearsal,coda,segno,sound[tempo],sound[dacapo],sound[dalsegno],sound[tocoda],sound[fine]');
+}
+// Track the original and surviving MusicXML cursors separately. Removing one voice
+// must preserve offsets, chord onsets and mid-measure divisions for the others.
+function removeMeasureLine(m,st,kind,voices){
+ const staffGone=kind==='staff',allOnStaff=kind!=='voice';
+ const targets=(s,v)=>s===st&&(allOnStaff||voices.has(v));
+ if(!staffGone&&!m.events.some(e=>targets(e.st,e.v))&&!m.bar.querySelector('direction > voice,forward > voice'))return;
+ let input=0,output=0,furthest=0,div=m.divAtStart,groupAt=0,hasLeader=false;
+ const fragment=xml.createDocumentFragment();
+ function align(time){
+  if(!eq(time,output)){
+   const shift=elem(time>output?'forward':'backup');shift.append(elem('duration',+(Math.abs(time-output)*div).toFixed(8)));fragment.append(shift);
+   output=time;furthest=Math.max(furthest,time);
+  }
+ }
+ for(const n of Array.from(m.bar.children)){
+  const tag=n.localName,s=num(n,'staff',1),v=val(n,'voice','1');
+  const staffNode=child(n,'staff'),voiceNode=child(n,'voice');
+  if(tag==='note'){
+   const chord=!!child(n,'chord'),grace=!!child(n,'grace'),duration=grace?0:num(n,'duration')/div;
+   if(!chord){groupAt=input;hasLeader=false;input+=duration}
+   if(targets(s,v))continue;
+   if(!chord||!hasLeader){
+    if(chord)child(n,'chord').remove();
+    align(groupAt);output+=duration;furthest=Math.max(furthest,output);hasLeader=true;
+   }
+   if(staffGone&&s>st)staffNode.textContent=s-1;
+   fragment.append(n);continue;
+  }
+  if(tag==='backup'||tag==='forward'){
+   const delta=num(n,'duration')/div*(tag==='backup'?-1:1);
+   // Unlabelled cursor movements can be combined until the next retained event.
+   if((voiceNode||staffNode||n.attributes.length||n.children.length>1)&&!targets(s,v)){
+    align(input);if(staffGone&&staffNode&&s>st)staffNode.textContent=s-1;fragment.append(n);output+=delta;furthest=Math.max(furthest,output);
+   }
+   input+=delta;continue;
+  }
+  if(tag==='attributes'||tag==='print'){
+   align(input);if(staffGone)adjustStaffAttributes(n,st);
+   if(tag==='attributes')div=num(n,'divisions',div);fragment.append(n);continue;
+  }
+  if((staffNode||voiceNode)&&targets(s,v)&&(staffGone||voiceNode)){
+   if(tag==='direction'&&keepDirection(n)){staffNode?.remove();voiceNode?.remove()}
+   else continue;
+  }else if(staffGone&&staffNode&&s>st)staffNode.textContent=s-1;
+  align(input);fragment.append(n);
+ }
+ // Pickup length can depend on a voice that was just removed.
+ if(m.bar.getAttribute('implicit')==='yes'&&furthest<m.len-1e-6){
+  const right=Array.from(fragment.children).find(n=>n.localName==='barline'&&(n.getAttribute('location')||'right')==='right');
+  align(m.len);if(right)fragment.append(right);
+ }
+ m.bar.replaceChildren(fragment);
+}
+function removeScoreLine(p,st,v,kind){
+ if(!availableRemovals(p,st,v).some(([key])=>key===kind))throw Error('Select a line to remove.');
+ const oldIndex=model.indexOf(p),workingBar=Math.min(cursor.m,p.ms.length-1);
+ const oldDefs=layerDefinitions(xml),ids=new Set([v]);
+ for(const row of p.layerDefs)if(row.staff===st&&row.divisiOf===v)ids.add(row.voice);
+ let rows=oldDefs,preferred=p.id,nextStaff=st,nextVoice='';
+ if(kind==='part'){
+  const remaining=model.filter(part=>part!==p);
+  inheritPartTempos(xml,remaining[0],remaining[0].part,[p]);
+  p.part.remove();p.def.remove();removeEmptyGroups(child(xml.documentElement,'part-list'));
+  rows=oldDefs.filter(r=>r.part!==p.id);
+  preferred=remaining[Math.min(oldIndex,remaining.length-1)].id;nextStaff=1;
+ }else{
+  const primary=layerIds(p,st).find(id=>!splitDefinition(p,st,id))||String(st);
+  const permanent=p.layerDefs.filter(r=>r.staff===st&&!r.divisiOf);
+  const surviving=permanent.filter(r=>!ids.has(r.voice));
+  for(const m of p.ms){
+   if((kind==='voice'&&surviving.length===1)||kind==='clear'){
+    for(const e of m.events)if(e.st===st&&isManagedLayerStem(p,e.n))child(e.n,'stem')?.remove();
+   }
+   removeMeasureLine(m,st,kind,ids);
+  }
+  rows=oldDefs.flatMap(r=>{
+   if(r.part!==p.id)return [r];
+   if(r.staff===st&&(kind==='staff'||(kind==='clear'?r.voice!==primary:ids.has(r.voice))))return [];
+   return [kind==='staff'&&r.staff>st?{...r,staff:r.staff-1}:r];
+  });
+  if(kind==='voice'&&surviving.length===1&&p.name===permanent.map(r=>r.name).join(' / ')){
+   const name=surviving[0].name;
+   child(p.def,'part-name').textContent=name;
+   const abbr=child(p.def,'part-abbreviation');if(abbr)abbr.textContent=name.charAt(0)+'.';
+   for(const instrumentName of p.def.querySelectorAll('instrument-name'))if(instrumentName.textContent===p.name)instrumentName.textContent=name;
+  }
+  if(kind==='clear')nextVoice=primary;
+  if(kind==='staff')nextStaff=Math.min(st,Math.max(1,p.ms[workingBar].ctx.staves-1));
+ }
+ if(JSON.stringify(rows)!==JSON.stringify(oldDefs))saveLayerDefinitions(xml,rows);
+ model=indexDoc(xml);
+ const part=model.find(item=>item.id===preferred);
+ if(kind!=='part'){
+  const previousStaff=s=>kind==='staff'&&s>=st?s+1:s;
+  for(const m of part.ms){
+   for(let s=1;s<=m.ctx.staves;s++){
+    const current=part.ms[m.index];if(current.events.some(e=>e.st===s))continue;
+    const old=previousStaff(s);
+    const candidate=layerIds(p,old).find(id=>!splitDefinition(p,old,id)&&(kind!=='voice'||old!==st||!ids.has(id)));
+    const id=part.layerDefs.find(r=>r.staff===s&&!r.divisiOf)?.voice||candidate||String(s);
+    addFullLayerRest({...current,len:p.ms[m.index].len},s,id);refreshMeasure(part,m.index);
+   }
+   const live=part.ms[m.index];engraveSplitPassages(part,live);engraveVoiceLayers(part,live);if(kind==='voice'&&p.ms[m.index].events.some(e=>e.st===st&&ids.has(e.v)&&e.p))correctAccidentals(live,st);
+  }
+ }
+ selected='';cursor={m:Math.min(workingBar,part.ms.length-1),t:0};
+ const layer=nextVoice||layerIds(part,nextStaff).find(id=>!splitDefinition(part,nextStaff,id))||String(nextStaff);
+ switchPart(part,nextStaff,layer);
+ if(view!=='all')view=part.id;
+ writingPositions.delete(xml);releaseSplit();splitArmed=false;
+}
+
 function setupNoteDragging() {
  const surface = $('pages');
  const svgNS = 'http://www.w3.org/2000/svg';
@@ -3097,9 +3371,9 @@ function setupNoteDragging() {
  },true);
 }
 
-function correctAccidentals(m){
+function correctAccidentals(m,onlyStaff){
  const state=new Map();
- for(const e of [...m.events].sort((a,b)=>a.t-b.t)){if(!e.p)continue;
+ for(const e of [...m.events].sort((a,b)=>a.t-b.t)){if(!e.p||onlyStaff&&e.st!==onlyStaff)continue;
  const {p,n}=e,k=`${e.st}/${p.s}${p.o}`,old=state.get(k)??keyAcc(p.s,m.ctx.key);const tied=ch(n,'tie').some(x=>x.getAttribute('type')==='stop');
  const existing=child(n,'accidental'),courtesy=existing&&['cautionary','editorial','parentheses'].some(a=>existing.getAttribute(a)==='yes');
  if(tied||eq(old,p.a)&&!courtesy)existing?.remove();
@@ -3132,6 +3406,14 @@ async function play(){
 let entryOct=4;
 function modeTo(m){const previous=mode;mode=m;if(m!=='write'){splitArmed=false;releaseSplit()}if(m==='write'&&previous!=='write'&&selected&&!cursor.entryAnchor){const a=getEvent();if(a)cursor={m:a.m.index,t:a.e.t}}controls()}
 function clickSheet(ev){
+ const rename=ev.target.closest('[data-rename]');
+ if(rename){editTitleOnPage(rename);return}
+ if(mode==='erase'){
+  const note=visibleNoteHit(ev.target.closest('g.note'),ev);
+  if(!note||note.e.rest)return;
+  switchPart(note.p,note.e.st,note.e.v);selected=note.e.n.id;cursor={m:note.m.index,t:note.e.t};
+  removeSelected();return;
+ }
  const p=findPos(ev);if(!p)return;const {b,found}=p;
  if(b.part.id!==activePart||b.st!==staff||p.v!==voice)switchPart(b.part,b.st,p.v);
  const add=mode!=='lyrics'&&(ev.shiftKey||splitArmed);
@@ -3151,6 +3433,7 @@ $('partTools').onclick=e=>{if(e.target.closest('#addVoiceLayer'))addVoiceLayerDi
 $('partTools').onchange=e=>{if(e.target.id==='staffChoice')chooseWritingLayer(active(),+e.target.value);else if(e.target.id==='voiceChoice')chooseWritingLayer(active(),staff,e.target.value);controls()};
 $('view').onchange=()=>{stopAudio();view=$('view').value;if(view!=='all')chooseWritingLayer(model.find(p=>p.id===view));render()};
 $('plus').onclick=()=>{zoom=Math.min(160,zoom+10);render()};$('minus').onclick=()=>{zoom=Math.max(70,zoom-10);render()};
+$('removeLine').onclick=removeLineDialog;
 $('new').onclick=newDialog;$('addpart').onclick=addPartDialog;$('transpose').onclick=transDialog;$('details').onclick=detailsDialog;$('help').onclick=helpDialog;$('play').onclick=play;
 $('addbar').onclick=()=>change(()=>{appendMeasure();cursor={m:active().ms.length-1,t:0};selected=''},'Measure added to every part.');
 $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('save').onclick=downloadXML;$('open').onclick=()=>$('file').click();
@@ -3218,7 +3501,8 @@ function uiSyncControls(focusSelector) {
  $('entryPad').hidden = mode !== 'write';
  const rhythm = {4:'Whole',2:'Half',1:'Quarter',0.5:'Eighth',0.25:'Sixteenth'}[duration] || 'Note';
  $('padDuration').textContent = (dotted ? 'Dotted ' + rhythm.toLowerCase() : rhythm) + ' ▾';
- $('clearSelected').disabled = !getEvent()?.e.p;
+ const hit=getEvent();
+ $('clearSelected').disabled = !hit||hit.e.rest;
  const label = $('view').selectedOptions[0]?.textContent || 'Full score';
  $('play').setAttribute('aria-label', sourceBus ? 'Stop playback' : 'Play ' + label);
  $('play').title = sourceBus ? 'Stop playback' : 'Play ' + label;

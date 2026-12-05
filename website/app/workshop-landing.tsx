@@ -3,6 +3,11 @@ import "./workshop-landing.css";
 
 const tools = [
   {
+    id: "staff-and-verse", title: "Staff & Verse", image: "/workshop/staff-and-verse/paper-wings.webp",
+    description: "Write notes and lyrics, hear your arrangement, and print a full score or individual parts. Open MusicXML files and transpose the music into a new key.",
+    href: "/workshop/staff-and-verse/",
+  },
+  {
     id: "federation-shipyard", title: "Federation Shipyard",
     image: "/workshop/federation-shipyard/plates/galaxy.webp",
     description: "Build a Starfleet kitbash in 3D. Mix saucers, hulls, and nacelles from different ships, tweak their proportions, and export your design.",
@@ -32,7 +37,7 @@ export function WorkshopLanding({ returnLink }: { returnLink: ReactNode }) {
       <img src="/workshop/art/bench.webp" width="1680" height="560" alt="" fetchPriority="high" />
       <div className="workshop-cover-copy">
         <h1>Workshop</h1>
-        <p>Tools I built for starship design, photos, field notes, and documents.</p>
+        <p>Tools I built for sheet music, starship design, photos, field notes, and documents.</p>
       </div>
     </header>
     <section className="workshop-shelf" aria-labelledby="workshop-tools">

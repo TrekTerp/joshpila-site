@@ -2061,7 +2061,7 @@ function rewriteLane(m,st,v,notes){
  if(e.n.localName==='note'&&e.st===st&&e.v===v){if(!done){arr.push(...notes);done=true}continue}
  arr.push(e);
  }
- if(!done){let i=arr.findIndex(x=>x.n.localName==='barline'&&x.n.getAttribute('location')==='right');if(i<0)i=arr.length;arr.splice(i,0,...notes)}
+ if(!done){let i=arr.findIndex(x=>x.n.localName==='barline'&&(x.n.getAttribute('location')||'right')==='right');if(i<0)i=arr.length;arr.splice(i,0,...notes)}
  const frag=xml.createDocumentFragment();let at=0;
  for(const e of arr){const isChord=!!child(e.n,'chord'),isNote=e.n.localName==='note';if(!isChord&&!eq(e.t,at)){const move=elem(e.t>at?'forward':'backup');move.append(elem('duration',Math.round(Math.abs(e.t-at)*m.ctx.div)));frag.append(move);at=e.t}
  frag.append(e.n);if(isNote&&!isChord&&!child(e.n,'grace'))at+=e.len}
@@ -2072,7 +2072,7 @@ function restsAt(t,len,m,st,v){
 }
 function hasExtraNotation(n,p){
  const ordinary=['chord','pitch','rest','duration','voice','type','dot','accidental','staff','beam','lyric'];
- return Array.from(n.attributes).some(a=>a.name!=='id')||
+ return Array.from(n.attributes).some(a=>a.name!=='id'&&!(a.name==='print-object'&&a.value==='no'&&child(n,'rest')&&splitDefinition(p,num(n,'staff',1),val(n,'voice','1'))))||
   Array.from(n.children).some(c=>!ordinary.includes(c.localName)&&!(c.localName==='stem'&&isManagedLayerStem(p,n)))||
   !!child(n,'rest')?.children.length||Array.from(child(n,'rest')?.attributes||[]).some(a=>a.name!=='measure');
 }
@@ -2108,7 +2108,11 @@ function fillLane(p,m,st,v,start,len,ps,opts){
  const filled=[];let tail=0;
  for(const e of keep){if(e.t>tail+1e-6)filled.push(...restsAt(tail,e.t-tail,m,st,v));filled.push(e);tail=Math.max(tail,e.t+e.len)}
  if(tail<m.len-1e-6)filled.push(...restsAt(tail,m.len-tail,m,st,v));
- rewriteLane(m,st,v,filled);return first;
+ if(splitDefinition(p,st,v)){
+  for(const e of filled)if(child(e.n,'rest'))e.n.setAttribute('print-object','no');
+  replaceSplitLane(m,st,v,filled);
+ }else rewriteLane(m,st,v,filled);
+ return first;
 }
 function pitchAt(m,t,p,st=staff){
  let a=keyAcc(p.s,m.ctx.key);for(const e of m.events.filter(e=>e.st===st&&e.p&&e.t<t-1e-6).sort((a,b)=>a.t-b.t))if(e.p.s===p.s&&e.p.o===p.o)a=e.p.a;
@@ -2132,13 +2136,20 @@ function writeAt(pos,rawPitch,asRest=restEntry){
   cursor=eq(t+len,m.len)?{m:i+1,t:0}:{m:i,t:t+len};
   return;
  }
+ writeSpan(part,staff,voice,i,t,len,ps);
+ if(asRest){
+  if(splitDefinition(part,staff,voice))tidySplitAfterDelete(part,staff,voice,[...localMeasures.values()].map(m=>m.index));
+  rememberEntryBeat();
+ }
+}
+function writeSpan(p,st,v,i,t,len,ps){
  let left=len,first='',idx=i,start=t;const affected=[];
- while(left>1e-6){if(idx>=active().ms.length)appendMeasure();p=active();m=p.ms[idx];const take=Math.min(left,m.len-start);if(take<1e-6)throw Error('Select a beat inside the bar.');
- const id=fillLane(p,m,staff,voice,start,take,ps,{from:idx!==i,to:left-take>1e-6});if(!first)first=id;
+ while(left>1e-6){if(idx>=p.ms.length)appendMeasure();const m=p.ms[idx];const take=Math.min(left,m.len-start);if(take<1e-6)throw Error('Select a beat inside the bar.');
+ const id=fillLane(p,m,st,v,start,take,ps,{from:idx!==i,to:left-take>1e-6});if(!first)first=id;
  affected.push(idx);left-=take;start+=take;if(eq(start,m.len)){idx++;start=0}
  }
- for(const idx of affected){const m=refreshMeasure(active(),idx);beamMeasure(m,staff,voice)}
- selected=first;cursor={m:idx,t:start};if(asRest)rememberEntryBeat();
+ for(const idx of affected){const m=refreshMeasure(p,idx);beamMeasure(m,st,v)}
+ selected=first;cursor={m:idx,t:start};
 }
 let observedDoc=null,xmlCache='',xmlObserver=null;
 function scoreText(){
@@ -2177,7 +2188,8 @@ function removeSelected(){
  for(const {m,e:x} of all.slice(lo,hi+1)){const neighbors=m.events.filter(z=>z!==x&&z.st===x.st&&z.v===x.v&&eq(z.t,x.t)&&z.p&&!z.grace);
  if(neighbors.length){if(!x.chord)child(neighbors[0].n,'chord')?.remove();x.n.remove()}
  else{if(x.grace){x.n.remove();continue}const r=makeNote(null,x.len,x.st,x.v,m.ctx.div,{full:eq(x.len,m.len)});if(child(x.n,'time-modification')){for(const c of x.n.children)if(['time-modification','type','dot','notations'].includes(c.localName)){if(c.localName==='type'||c.localName==='dot')ch(r,c.localName).forEach(x=>x.remove());r.insertBefore(c.cloneNode(true),c.localName==='notations'?null:child(r,'staff'))}}x.n.replaceWith(r)}}
- localMeasures=new Map();for(const idx of new Set(all.slice(lo,hi+1).map(item=>item.m.index)))beamMeasure(refreshMeasure(p,idx),e.st,e.v);
+ localMeasures=new Map();const changed=new Set(all.slice(lo,hi+1).map(item=>item.m.index));for(const idx of changed)beamMeasure(refreshMeasure(p,idx),e.st,e.v);
+ tidySplitAfterDelete(p,e.st,e.v,changed);
  cursor={m:a.m.index,t:e.t};selected='';
  },'Note cleared.');
 }
@@ -2233,9 +2245,9 @@ function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(
 function controls(){
  const a=active();if(!a)return;const uiFocus=uiRememberFocus();
  $('modes').innerHTML=[['select','Select'],['write','Write'],['lyrics','Lyrics']].map(([v,n])=>`<button data-mode="${v}" class="${v===mode?'active':''}" aria-pressed="${v===mode}">${icon(v)}${n}</button>`).join('');
- $('hint').textContent={select:'Click a note to inspect it. Drag its head up or down to change pitch.',write:'The first note in an empty voice starts on beat 1. Shift-click for a later beat, or enter a rest first.',lyrics:'Click a note to attach words. Hyphens split a word across notes.'}[mode];
+ $('hint').textContent=splitArmed?'Split the next note. Drag its head to a new pitch, or tap a pitch above or below it.':{select:'Drag a note to change pitch. Shift-drag to add a second voice for that note.',write:'Hold Shift to add harmony over existing notes. On an empty beat, Shift-click places the note there.',lyrics:'Click a note to attach words. Hyphens split a word across notes.'}[mode];
  $('rhythm').innerHTML=[4,2,1,.5,.25].map((d,i)=>`<button title="${['Whole','Half','Quarter','Eighth','Sixteenth'][i]} note (${5-i})" aria-label="${['Whole','Half','Quarter','Eighth','Sixteenth'][i]} note" aria-pressed="${d===duration}" data-d="${d}" class="${d===duration?'active':''}">${symbol(d)}</button>`).join('');
- $('switches').innerHTML=[['dotted','Dotted',dotted],['rest','Rest',restEntry],['chord','Chord',chordEntry]].map(([v,n,on])=>`<button data-switch="${v}" class="${on?'active':''}" aria-pressed="${on}">${v==='dotted'?'•':icon(v)} ${n}</button>`).join('');
+ $('switches').innerHTML=[['dotted','Dotted',dotted],['rest','Rest',restEntry],['chord','Chord',chordEntry],['split','Split',splitArmed]].map(([v,n,on])=>`<button data-switch="${v}" class="${on?'active':''}" aria-pressed="${on}">${v==='split'?'':v==='dotted'?'•':icon(v)} ${n}</button>`).join('');
  $('accs').innerHTML=[['auto','Auto','Follow the key and measure'],[-1,'♭','Flat'],[0,'♮','Natural'],[1,'♯','Sharp']].map(([k,n,tip])=>`<button data-acc="${k}" aria-label="${tip}" title="${tip}" class="${String(k)===acc?'active':''}" aria-pressed="${String(k)===acc}">${n}</button>`).join('');
  $('partList').innerHTML=model.map(p=>{const c=p.ms[0].ctx,kind=c.staves>1?'piano':num(p.def?.querySelector('midi-instrument'),'midi-program')===54?'voice':'music';const sub=c.staves>1?'Grand staff':`${({G:'Treble',F:'Bass',C:c.clefs[1].line===4?'Tenor':'Alto',percussion:'Percussion',TAB:'Tablature'})[c.clefs[1].sign]||c.clefs[1].sign} clef`;return `<button class="part ${p.id===a.id?'active':''}" data-part="${escapeHTML(p.id)}" aria-pressed="${p.id===a.id}"><span class="particon">${icon(kind)}</span><span class="words"><span class="partSelect">${escapeHTML(p.name)}</span><small>${sub}</small></span>${p.id===a.id?'<span class="dot"></span>':''}</button>`}).join('');
  const m=a.ms[Math.min(cursor.m,a.ms.length-1)];
@@ -2324,12 +2336,12 @@ function findPos(ev){
   const head=target.querySelector('.notehead')?.getBoundingClientRect();
   displayX=head?mathPoint(b.g,head.x+head.width/2,head.y+head.height/2).x:anchorX(anchors,t);
  }
- const onset=emptyStaffOnset(b,v,t,ev.shiftKey);if(!eq(onset,t)){t=onset;displayX=anchorX(anchors,t)}
+ const onset=emptyStaffOnset(b,v,t,ev.shiftKey||splitArmed);if(!eq(onset,t)){t=onset;displayX=anchorX(anchors,t)}
  return {b,p,t,v,found,x:displayX,y:b.bottom-(diatonic-(base??28)-(c.oct||0)*7+2*(c.line-1))*b.space/2,editablePitch:base!==undefined};
 }
 function anchorX(a,t){const k=a.findIndex(x=>x.t>=t);if(k<=0)return a[0].x;return a[k-1].x+(a[k].x-a[k-1].x)*(t-a[k-1].t)/(a[k].t-a[k-1].t)}
 function ghost(ev){
- for(const g of $$($('pages'),'.ghost,.ghostline'))g.remove();if(mode!=='write')return;const pos=findPos(ev);if(!pos||!pos.editablePitch)return;
+ for(const g of $$($('pages'),'.ghost,.ghostline'))g.remove();if(mode!=='write'||$('pages').classList.contains('pitchDragging'))return;const pos=findPos(ev);if(!pos||!pos.editablePitch)return;
  const {b,x,y}=pos,ns='http://www.w3.org/2000/svg';for(let yy=b.bottom+b.space;yy<=y+b.space*.1;yy+=b.space)addLine(yy);for(let yy=b.top-b.space;yy>=y-b.space*.1;yy-=b.space)addLine(yy);
  function addLine(yy){const l=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:x-b.space,x2:x+b.space,y1:yy,y2:yy,'stroke-width':12,class:'ghostline'}))l.setAttribute(k,v);b.g.append(l)}
  const el=document.createElementNS(ns,'ellipse');for(const [k,v] of Object.entries({cx:x,cy:y,rx:b.space*.68,ry:b.space*.46,transform:`rotate(-17 ${x} ${y})`,class:'ghost'}))el.setAttribute(k,v);b.g.append(el);
@@ -2565,7 +2577,7 @@ $('close').onclick=()=>$('dlg').close();$('form').onsubmit=e=>{e.preventDefault(
 const field=(n,el)=>`<label>${n}${el}</label>`, inp=(id,value='',more='')=>`<input id="${id}" value="${escapeHTML(value)}" ${more}>`, sel=(id,opts)=>`<select id="${id}">${opts}</select>`, pair=(a,b)=>`<div class="pair">${a}${b}</div>`;
 const keysOptions=(md,k)=>(md==='minor'?MINORS:KEYS).map((n,i)=>option(i-7,n,i-7===k)).join('');
 const presetOptions=(picked='voice')=>Object.entries(PRESETS).map(([k,p])=>option(k,p[0],k===picked)).join('');
-function resetView(){view='all';cursor={m:0,t:0};activePart=model[0].id;staff=1;voice=model[0].ms[0].events[0]?.v||'1';selected='';chordEntry=false;restEntry=false;dotted=false;acc='auto'}
+function resetView(){splitArmed=false;releaseSplit();view='all';cursor={m:0,t:0};activePart=model[0].id;staff=1;voice=model[0].ms[0].events[0]?.v||'1';selected='';chordEntry=false;restEntry=false;dotted=false;acc='auto'}
 function newDialog(){
  modal('New score',field('Title',inp('nTitle','Untitled score','required maxlength="160"'))+
  field('Ensemble',sel('nTemplate',Object.keys(templates).map(k=>option(k,k==='SATB choir'?'SATB choir (4 staves)':k,k==='Voice and piano')).join('')))+`<div id="soloWrap" hidden>${field('Instrument',sel('nInst',presetOptions('violin')))}</div>`+
@@ -2630,7 +2642,7 @@ function lyricDialog(a){
  },'Lyrics placed.'));
  const fill=()=>{$('words').value=val(ch(getEvent(startId)?.e.n,'lyric').find(n=>(n.getAttribute('number')||'1')===$('verseNo').value),'text');$('words').focus();$('words').select()};$('verseNo').onchange=fill;fill();
 }
-function helpDialog(){modal('Using Staff & Verse',`<div class="helpbody"><h3>Write on the page</h3><p>Choose <b>Write</b>, a duration, and a staff position. The first note in an empty voice or measure starts on beat one. For an opening rest, hold <kbd>Shift</kbd> while clicking the later beat, or use Select to set the entry cursor before writing. After the first note, horizontal placement chooses the beat. Vertical placement chooses the written pitch. <b>Auto</b> follows the key and earlier accidentals in the bar. Notes crossing a barline are tied automatically.</p><p>Click a beat, then type <kbd>A</kbd>–<kbd>G</kbd> for successive notes. <kbd>[</kbd> / <kbd>]</kbd> lower or raise the entry octave. <kbd>1</kbd>–<kbd>5</kbd> choose sixteenth through whole notes. <kbd>.</kbd> toggles a dot. <kbd>R</kbd> enters a rest.</p><h3>Edit notes and words</h3><p>With <b>Select</b>, drag a notehead vertically to change its pitch while keeping its duration and attached words. Press <kbd>Esc</kbd> to cancel a drag. Click a note to select it. <kbd>←</kbd> / <kbd>→</kbd> move through its voice. <kbd>Delete</kbd> clears the chosen pitch or tied chain. <kbd>L</kbd> opens lyrics. In Write mode, <b>Chord</b> adds a pitch to an existing note at its onset.</p><h3>Parts and keys</h3><p>Add instruments with the plus beside <b>Ensemble</b>. Choose <b>+ Voice</b> to add an independent line on the current staff. The two-staff SATB template pairs soprano with alto and tenor with bass. Pick the active voice before writing notes or lyrics. The score uses written pitch. <b>Transpose</b> shifts all pitched parts to the chosen concert key and preserves key changes. Select a part from <b>Full score</b> to print or hear just that part.</p><h3>Files and printing</h3><p>Open partwise MusicXML or compressed MXL. <b>Save</b> downloads the complete score as .musicxml. A browser draft is kept locally when storage is available. <b>Print</b> prints the current view or saves it as PDF. Choose Letter or A4 in Score details.</p><p>Imported notation stays in the score. Direct rhythm entry supports regular pitched measures. Complex tuplets and mid-measure changes can be viewed and printed.</p><p><small>Engraved with Verovio 6.4.1. Library notices and source references are included in this HTML.</small></p></div>`)}
+function helpDialog(){modal('Using Staff & Verse',`<div class="helpbody"><h3>Write on the page</h3><p>Choose <b>Write</b>, a duration, and a staff position. The first note in an empty voice or measure starts on beat one. For an opening rest, hold <kbd>Shift</kbd> while clicking the later beat, or use Select to set the entry cursor before writing. After the first note, horizontal placement chooses the beat. Vertical placement chooses the written pitch. <b>Auto</b> follows the key and earlier accidentals in the bar. Notes crossing a barline are tied automatically.</p><p>Click a beat, then type <kbd>A</kbd>–<kbd>G</kbd> for successive notes. <kbd>[</kbd> / <kbd>]</kbd> lower or raise the entry octave. <kbd>1</kbd>–<kbd>5</kbd> choose sixteenth through whole notes. <kbd>.</kbd> toggles a dot. <kbd>R</kbd> enters a rest.</p><h3>Edit notes and words</h3><p>With <b>Select</b>, drag a notehead vertically to change its pitch while keeping its duration and attached words. Press <kbd>Esc</kbd> to cancel a drag. Click a note to select it. <kbd>←</kbd> / <kbd>→</kbd> move through its voice. <kbd>Delete</kbd> clears the chosen pitch or tied chain. <kbd>L</kbd> opens lyrics. In Write mode, <b>Chord</b> adds a pitch to an existing note at its onset.</p><h3>Split a melody for a passage</h3><p>Hold <kbd>Shift</kbd> and drag a notehead up or down to add a second pitch of the same length. For a different rhythm, choose a duration and Shift-click above or below the melody, or use Shift with the letter keys in Write mode. Keep Shift down to continue the split across beats. Release it to write the original voice again. On touchscreens, tap <b>Split</b> before each added note. Shift-click on empty space still lets you start on a later beat.</p><h3>Parts and keys</h3><p>Add instruments with the plus beside <b>Ensemble</b>. Choose <b>+ Voice</b> to add an independent line on the current staff. The two-staff SATB template pairs soprano with alto and tenor with bass. Pick the active voice before writing notes or lyrics. The score uses written pitch. <b>Transpose</b> shifts all pitched parts to the chosen concert key and preserves key changes. Select a part from <b>Full score</b> to print or hear just that part.</p><h3>Files and printing</h3><p>Open partwise MusicXML or compressed MXL. <b>Save</b> downloads the complete score as .musicxml. A browser draft is kept locally when storage is available. <b>Print</b> prints the current view or saves it as PDF. Choose Letter or A4 in Score details.</p><p>Imported notation stays in the score. Direct rhythm entry supports regular pitched measures. Complex tuplets and mid-measure changes can be viewed and printed.</p><p><small>Engraved with Verovio 6.4.1. Library notices and source references are included in this HTML.</small></p></div>`)}
 function xmlText(bytes){
  let encoding='utf-8';
  if(bytes[0]===255&&bytes[1]===254||bytes[0]===60&&bytes[1]===0)encoding='utf-16le';
@@ -2703,18 +2715,22 @@ function collectLayer(p,st,id){
  p.layerMap.get(st).add(String(id));
 }
 function layerIds(p,st){
- const set=p.layerMap.get(st);return set?.size?[...set]:[String(st)];
+ const set=p.layerMap.get(st);return set?.size?[...set].sort((a,b)=>Number(!!splitDefinition(p,st,a))-Number(!!splitDefinition(p,st,b))):[String(st)];
 }
 function layerName(p,st,v){return p.layerDefs.find(r=>r.staff===st&&r.voice===v)?.name||`Voice ${v}`}
 function stemForLayer(p,st,v){
- const layers=p.layerDefs.filter(r=>r.staff===st),index=layers.findIndex(r=>r.voice===v);
+ const split=splitDefinition(p,st,v);
+ const layers=p.layerDefs.filter(r=>r.staff===st&&!r.divisiOf);
+ if(split)return null;
+ const index=layers.findIndex(r=>r.voice===v);
  return layers.length>1&&index>=0?(index%2===0?'up':'down'):null;
 }
 function isManagedLayerStem(p,n){
- const stem=child(n,'stem');return !!stem&&val(n,'stem')===stemForLayer(p,num(n,'staff',1),val(n,'voice','1'))&&!stem.attributes.length;
+ const stem=child(n,'stem');return generatedSplitStem(stem)||!!stem&&val(n,'stem')===stemForLayer(p,num(n,'staff',1),val(n,'voice','1'))&&!stem.attributes.length;
 }
 function engraveVoiceLayers(p,m){
  if(!p.layerDefs.length)return;
+ if(p.layerDefs.some(r=>r.divisiOf))engraveSplitPassages(p,m);
  for(const e of m.events){
   if(!e.p||e.grace)continue;
   const dir=stemForLayer(p,e.st,e.v);if(!dir)continue;
@@ -2727,7 +2743,7 @@ function engraveVoiceLayers(p,m){
 }
 function appendEmptyLayers(part,bar,ctx,len){
  const frag=xml.createDocumentFragment(),count=Math.round(len*ctx.div);
- for(let st=1;st<=ctx.staves;st++)for(const v of layerIds(part,st)){
+ for(let st=1;st<=ctx.staves;st++)for(const v of layerIds(part,st).filter(v=>!splitDefinition(part,st,v))){
   if(frag.childNodes.length){const back=elem('backup');back.append(elem('duration',count));frag.append(back)}
   frag.append(makeNote(null,len,st,v,ctx.div,{full:true}));
  }
@@ -2746,16 +2762,16 @@ function nextLayerNumber(p){
  const used=new Set([...p.layerMap.values()].flatMap(s=>[...s]));let id=1;while(used.has(String(id)))id++;return String(id);
 }
 function addVoiceLayerDialog(){
- const p=active(),st=staff,old=layerIds(p,st),next=nextLayerNumber(p),base=layerName(p,st,old[0]);
+ const p=active(),st=staff,old=layerIds(p,st).filter(v=>!splitDefinition(p,st,v)),next=nextLayerNumber(p),base=layerName(p,st,old[0]);
  const eligible=p.ms.filter(m=>m.ctx.staves>=st&&!m.complex&&['G','C','F'].includes(m.ctx.clefs[st]?.sign));
  if(!eligible.length){toast('Voice entry needs a pitched staff with at least one regular measure.');return}
  const partial=eligible.length<p.ms.filter(m=>m.ctx.staves>=st).length;
  modal('Add voice layer',`<p>${escapeHTML(p.name)} · staff ${st}</p>`+field('Existing upper voice',inp('originalLayerName',base,'required maxlength="60"'))+field('New voice',inp('newLayerName',`Voice ${next}`,'required maxlength="60"'))+`<p>Each voice has its own notes, rests, and lyrics on this staff.${partial?' The new voice begins with rests in regular pitched measures.':''}</p>`,'Add voice',()=>change(()=>{
-  const part=model.find(x=>x.id===p.id);const records=layerDefinitions(xml),keep=records.filter(r=>r.part!==part.id||r.staff!==st);
+  const part=model.find(x=>x.id===p.id);const records=layerDefinitions(xml),keep=records.filter(r=>r.part!==part.id||r.staff!==st||r.divisiOf);
   const names=old.map((v,i)=>i===0?$('originalLayerName').value.trim():layerName(part,st,v));names.push($('newLayerName').value.trim());
   if(names.some(n=>!n))throw Error('Give each voice a name.');
   if(new Set(names.map(x=>x.toLowerCase())).size!==names.length)throw Error('Give the voices different names so you can tell them apart.');
-  const rows=[...old,next].map((v,i)=>({part:part.id,staff:st,voice:v,name:names[i]}));saveLayerDefinitions(xml,[...keep,...rows]);part.layerDefs=[...part.layerDefs.filter(r=>r.staff!==st),...rows];collectLayer(part,st,next);
+  const rows=[...old,next].map((v,i)=>({part:part.id,staff:st,voice:v,name:names[i]}));saveLayerDefinitions(xml,[...keep,...rows]);part.layerDefs=[...part.layerDefs.filter(r=>r.staff!==st||r.divisiOf),...rows];collectLayer(part,st,next);
   for(const m of eligible){const live=part.ms[m.index];addFullLayerRest(live,st,next);engraveVoiceLayers(part,live)}
   cursor={m:Math.min(cursor.m,part.ms.length-1),t:0};switchPart(part,st,next);mode='write';chordEntry=false;restEntry=false;
  },'Voice added. Its notes and lyrics are independent.'));
@@ -2763,7 +2779,7 @@ function addVoiceLayerDialog(){
 }
 function voiceControls(p,m,st,v){
  const staffs=m.ctx.staves>1?`<label class="staffLayerChoice">Staff <select id="staffChoice" aria-label="Active staff">${Array.from({length:m.ctx.staves},(_,i)=>option(i+1,i+1,i+1===st)).join('')}</select></label>`:'';
- const ids=layerIds(p,st);
+ const ids=layerIds(p,st).filter(id=>id===v||!splitDefinition(p,st,id)||m.events.some(e=>e.st===st&&e.v===id&&e.p));
  return staffs+`<label class="voiceLayerChoice">Voice <select id="voiceChoice" aria-label="Active voice layer">${ids.map(id=>option(id,layerName(p,st,id),id===v)).join('')}</select></label><button id="addVoiceLayer" class="smallbtn" type="button" aria-label="Add voice layer" title="Add an independent voice on this staff">${icon('plus')}Voice</button>`;
 }
 
@@ -2796,6 +2812,138 @@ function emptyStaffOnset(position, targetVoice, spatialBeat, exactBeat) {
   return 0;
 }
 
+// A divisi layer exists only where the score contains its notes. Its parent remains
+// the writing voice throughout a Shift gesture, including across a barline.
+let splitArmed=false, heldSplit=null;
+function releaseSplit(){heldSplit=null}
+window.addEventListener('keyup',e=>{if(e.key==='Shift')releaseSplit()});
+window.addEventListener('blur',releaseSplit);
+function splitDefinition(p,st,v){return p.layerDefs.find(r=>r.staff===st&&r.voice===v&&r.divisiOf)}
+function splitRecord(p,st,parent){
+ const id=nextLayerNumber(p), siblings=p.layerDefs.filter(r=>r.staff===st&&r.divisiOf===parent);
+ const label=layerName(p,st,parent)+' divisi'+(siblings.length?' '+(siblings.length+1):'');
+ const row={part:p.id,staff:st,voice:id,name:label,divisiOf:parent};
+ saveLayerDefinitions(xml,[...layerDefinitions(xml),row]);
+ p.layerDefs.push(row);collectLayer(p,st,id);
+ return id;
+}
+function splitIntervals(p,index,t,len){
+ const spans=[];
+ while(len>1e-6){
+  if(index===p.ms.length)appendMeasure();
+  const m=p.ms[index];
+  if(!m||t<0||t>=m.len||m.complex||staff>m.ctx.staves)throw Error('Choose a regular pitched measure for this split.');
+  const take=Math.min(len,m.len-t);
+  spans.push({m,start:t,end:t+take});len-=take;t=0;index++;
+ }
+ return spans;
+}
+function overlapsSound(spans,st,v){
+ return spans.some(({m,start,end})=>m.events.some(e=>e.st===st&&e.v===v&&!e.rest&&e.t<end-1e-6&&e.t+e.len>start+1e-6));
+}
+function enterPitch(pos,rawPitch,asRest,add,options={}){
+ if(!add){releaseSplit();return writeAt(pos,rawPitch,asRest)}
+ const p=active(),st=staff,parent=splitDefinition(p,staff,voice)?.divisiOf||voice;
+ const len=options.len??duration*(dotted?1.5:1);
+ localMeasures??=new Map();
+ const spans=splitIntervals(p,pos.m,pos.t,len),m=spans[0].m;
+ const ps=options.writtenPitch||pitchAt(m,pos.t,rawPitch,st);
+ if(ps.o<0||ps.o>9)throw Error('Choose a written pitch between octaves 0 and 9.');
+ const continuing=heldSplit?.doc===xml&&heldSplit.pid===p.id&&heldSplit.st===st&&heldSplit.parent===parent;
+ const over=overlapsSound(spans,st,parent)||overlapsSound(spans,st,voice);
+ if(asRest){
+  if(over||continuing)throw Error('To leave a gap in the split voice, enter its next note on the later beat.');
+  return writeAt(pos,rawPitch,true);
+ }
+ let v=parent;
+ if(options.force||over||continuing){
+  const free=r=>r.voice!==voice&&!overlapsSound(spans,st,r.voice);
+  const layers=p.layerDefs.filter(r=>r.staff===st&&r.divisiOf===parent);
+  const candidate=layers.find(r=>continuing&&r.voice===heldSplit.v&&free(r))||layers.find(free);
+  v=candidate?.voice||splitRecord(p,st,parent);
+ }
+ entryFeedback={pid:p.id,st,v,i:pos.m,t:pos.t,p:ps};
+ writeSpan(p,st,v,pos.m,pos.t,len,ps);
+ if(options.stay)cursor={m:pos.m,t:pos.t};
+ if(options.held&&v!==parent)heldSplit={doc:xml,pid:p.id,st,parent,v};
+ splitArmed=false;
+}
+// Our split passages fill the measure with notes and invisible timing gaps.
+// Keep every pre-existing MusicXML element, including directions and named forwards.
+function replaceSplitLane(m,st,v,notes){
+ const old=m.events.filter(e=>e.st===st&&e.v===v);
+ const frag=xml.createDocumentFragment();
+ for(const e of notes)frag.append(e.n.cloneNode(true));
+ const count=Math.round(m.len*m.ctx.div);
+ if(!old.length){
+  if(!notes.length)return;
+  const right=ch(m.bar,'barline').find(n=>(n.getAttribute('location')||'right')==='right');
+  const at=right?m.entries.find(e=>e.n===right).t:m.exitTime;
+  const move=(kind,len)=>{const node=elem(kind);node.append(elem('duration',Math.round(len*m.ctx.div)));return node};
+  if(at>0)frag.prepend(move('backup',at));
+  if(right&&!eq(at,m.len))frag.append(move(at>m.len?'forward':'backup',Math.abs(at-m.len)));
+  m.bar.insertBefore(frag,right||null);
+  return;
+ }
+ // Other notation software may interleave voices when it saves the file.
+ const contiguous=eq(old[0].t,0)&&eq(old.at(-1).t+old.at(-1).len,m.len)&&old.every((e,i)=>!i||old[i-1].n.nextElementSibling===e.n);
+ if(!contiguous){rewriteLane(m,st,v,notes);return}
+ const first=old[0].n;
+ if(!notes.length){
+  const before=first.previousElementSibling;
+  if(before?.localName==='backup'&&num(before,'duration')===count)before.remove();
+  else{const forward=elem('forward');forward.append(elem('duration',count));frag.append(forward)}
+ }
+ first.before(frag);
+ for(const e of old)e.n.remove();
+}
+function tidySplitAfterDelete(p,st,v,indices){
+ const def=splitDefinition(p,st,v);if(!def)return;
+ for(const i of indices){
+  const m=p.ms[i],notes=m.events.filter(e=>e.st===st&&e.v===v);
+  if(!notes.some(e=>!e.rest)){replaceSplitLane(m,st,v,[]);refreshMeasure(p,i)}
+  else for(const e of notes)if(e.rest)e.n.setAttribute('print-object','no');
+ }
+ if(p.ms.some(m=>m.events.some(e=>e.st===st&&e.v===v&&!e.rest)))return;
+ const records=layerDefinitions(xml).filter(r=>!(r.part===p.id&&r.staff===st&&r.voice===v));
+ saveLayerDefinitions(xml,records);p.layerDefs=p.layerDefs.filter(r=>r!==def);p.layerMap.get(st)?.delete(v);
+ if(activePart===p.id&&staff===st&&voice===v)voice=def.divisiOf;
+ releaseSplit();
+}
+
+// Tag generated stems so removing a split restores ordinary single-voice engraving
+// without disturbing stem instructions imported from another score.
+const splitStemMark='Staff & Verse divisi';
+function generatedSplitStem(stem){
+ return stem && Array.from(stem.childNodes).some(n=>n.nodeType===8&&n.nodeValue===splitStemMark);
+}
+function engraveSplitPassages(p,m){
+ const assigned=new Map();
+ const pitched=m.events.filter(e=>e.p&&!e.grace);
+ for(const row of p.layerDefs.filter(r=>r.divisiOf)){
+  const branches=pitched.filter(e=>e.v===row.voice&&e.st===row.staff);
+  if(!branches.length)continue;
+  const main=pitched.filter(e=>e.v===row.divisiOf&&e.st===row.staff);
+  const fixed=stemForLayer(p,row.staff,row.divisiOf);
+  for(const b of branches){
+   const together=main.filter(e=>e.t<b.t+b.len-1e-6&&e.t+e.len>b.t+1e-6);
+   const highest=together.reduce((top,e)=>Math.max(top,MIDI(e.p)),-Infinity);
+   const up=fixed?fixed==='down':together.length?MIDI(b.p)>highest:false;
+   assigned.set(b,up?'up':'down');
+   if(!fixed)for(const e of together)if(!assigned.has(e))assigned.set(e,up?'down':'up');
+  }
+ }
+ for(const e of pitched){
+  const node=e.n,existing=child(node,'stem'),owned=generatedSplitStem(existing);
+  if(existing&&!owned)continue;
+  const dir=assigned.get(e);
+  if(!dir||e.len>=4){if(owned)existing.remove();continue}
+  if(owned&&existing.textContent===dir)continue;
+  const stem=setChild(node,'stem',dir,['notehead','notehead-text','staff','beam','notations','lyric','play','listen']);
+  stem.append(xml.createComment(splitStemMark));
+ }
+}
+
 function setupNoteDragging() {
  const surface = $('pages');
  const svgNS = 'http://www.w3.org/2000/svg';
@@ -2819,7 +2967,7 @@ function setupNoteDragging() {
    return;
   }
   suppressClick = false;
-  if (mode !== 'select' || !event.isPrimary || event.button !== 0) return;
+  if ((mode !== 'select' && !(mode==='write'&&(event.shiftKey||splitArmed))) || !event.isPrimary || event.button !== 0) return;
   let head = event.target.closest?.('.notehead');
   if (!head || !surface.contains(head)) return;
   const source = visibleNoteHit(head.closest('g.note'),event);
@@ -2832,12 +2980,12 @@ function setupNoteDragging() {
   gesture = {
    pointer: event.pointerId, head, source, staffGroup, down, center, started: false,
    clientX: event.clientX, clientY: event.clientY, coarse: event.pointerType === 'touch',
-   previewKey: '', newPitch: null
+   add: event.shiftKey||splitArmed, previewKey: '', newPitch: null
   };
  }
 
  function preview(g) {
-  const key = g.newPitch ? pname(g.newPitch) : '';
+  const key = g.newPitch ? (g.add?'Add ':'')+pname(g.newPitch) : '';
   if (g.guide && g.previewKey === key) return;
   g.previewKey = key;
   g.guide?.remove();
@@ -2864,7 +3012,8 @@ function setupNoteDragging() {
  function update(event) {
   const g = gesture;
   if (!g || event.pointerId !== g.pointer) return;
-  if (mode !== 'select' || !g.head.isConnected) { clearDrag(g.started); return; }
+  g.add ||= event.shiftKey||splitArmed;
+  if ((mode !== 'select' && !(mode==='write'&&g.add)) || !g.head.isConnected) { clearDrag(g.started); return; }
   if (!g.started) {
    if (Math.hypot(event.clientX-g.clientX,event.clientY-g.clientY) < (g.coarse?4:1.5)) return;
    g.started = true;
@@ -2873,7 +3022,7 @@ function setupNoteDragging() {
    g.label.className = 'dragPitchLabel';
    g.label.setAttribute('aria-hidden','true');
    document.body.append(g.label);
-   g.head.classList.add('dragSourceHead');
+   if(!g.add)g.head.classList.add('dragSourceHead');
    surface.classList.add('pitchDragging');
   }
   if (event.cancelable) event.preventDefault();
@@ -2909,6 +3058,10 @@ function setupNoteDragging() {
   if (activePart !== hit.p.id || staff !== hit.e.st || voice !== hit.e.v) switchPart(hit.p,hit.e.st,hit.e.v);
   selected = hit.e.n.id;
   cursor = {m:hit.m.index,t:hit.e.t};
+  if(g.add){
+   change(()=>enterPitch({m:hit.m.index,t:hit.e.t},target,false,true,{force:true,held:event.shiftKey,len:hit.e.len,writtenPitch:target,stay:true}));
+   return;
+  }
   change(() => {
    const id = repitchAtOnset(hit.m,hit.e.t,target,hit.e.len,selected);
    if (!id) throw Error('This note could not be moved.');
@@ -2977,12 +3130,13 @@ async function play(){
  }catch(e){stopAudio();toast('Playback could not start: '+e.message)}
 }
 let entryOct=4;
-function modeTo(m){const previous=mode;mode=m;if(m==='write'&&previous!=='write'&&selected&&!cursor.entryAnchor){const a=getEvent();if(a)cursor={m:a.m.index,t:a.e.t}}controls()}
+function modeTo(m){const previous=mode;mode=m;if(m!=='write'){splitArmed=false;releaseSplit()}if(m==='write'&&previous!=='write'&&selected&&!cursor.entryAnchor){const a=getEvent();if(a)cursor={m:a.m.index,t:a.e.t}}controls()}
 function clickSheet(ev){
  const p=findPos(ev);if(!p)return;const {b,found}=p;
  if(b.part.id!==activePart||b.st!==staff||p.v!==voice)switchPart(b.part,b.st,p.v);
- if(mode==='write'){if(!p.editablePitch){toast('Choose a pitched staff for note entry.');return}
- if(chordEntry&&found)p.t=found.e.t;entryOct=p.p.o;change(()=>writeAt({m:b.m.index,t:p.t,targetId:found?.e.n.id},p.p));return}
+ const add=mode!=='lyrics'&&(ev.shiftKey||splitArmed);
+ if(mode==='write'||add){if(!p.editablePitch){toast('Choose a pitched staff for note entry.');return}
+ if(chordEntry&&found)p.t=found.e.t;entryOct=p.p.o;change(()=>enterPitch({m:b.m.index,t:p.t,targetId:found?.e.n.id},p.p,restEntry,add,{held:ev.shiftKey,force:splitArmed}));return}
  cursor={m:b.m.index,t:p.t};selected=found?.e.n.id||lane(b.m,b.st,p.v).find(e=>eq(e.t,p.t))?.n.id||'';if(found?.e.p)entryOct=found.e.p.o;if(mode==='select')rememberEntryBeat();controls();if(mode==='lyrics')lyricDialog(getEvent())
 }
 function shiftCursor(dir){const all=active().ms.flatMap(m=>lane(m).map(e=>({m,e})));if(!all.length)return;let idx=all.findIndex(x=>x.e.n.id===selected);if(idx<0)idx=all.findIndex(x=>x.m.index===cursor.m&&x.e.t>=cursor.t);
@@ -2991,7 +3145,7 @@ $('pages').onclick=clickSheet;$('pages').ondblclick=e=>{if(mode==='select'&&getE
 $('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)modeTo(b.dataset.mode)};
 $('rhythm').onclick=e=>{const b=e.target.closest('[data-d]');if(b){duration=+b.dataset.d;modeTo('write')}};
 $('accs').onclick=e=>{const b=e.target.closest('[data-acc]');if(b){acc=b.dataset.acc;modeTo('write')}};
-$('switches').onclick=e=>{const b=e.target.closest('[data-switch]');if(!b)return;if(b.dataset.switch==='dotted')dotted=!dotted;else if(b.dataset.switch==='rest'){restEntry=!restEntry;chordEntry=false}else{chordEntry=!chordEntry;restEntry=false}modeTo('write')};
+$('switches').onclick=e=>{const b=e.target.closest('[data-switch]');if(!b)return;if(b.dataset.switch==='split'){splitArmed=!splitArmed;restEntry=false;chordEntry=false;modeTo('write');return}if(['chord','rest'].includes(b.dataset.switch))splitArmed=false;if(b.dataset.switch==='dotted')dotted=!dotted;else if(b.dataset.switch==='rest'){restEntry=!restEntry;chordEntry=false}else{chordEntry=!chordEntry;restEntry=false}modeTo('write')};
 $('partList').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;chooseWritingLayer(model.find(p=>p.id===b.dataset.part));if(view!=='all'){view=activePart;stopAudio();render()}else controls()};
 $('partTools').onclick=e=>{if(e.target.closest('#addVoiceLayer'))addVoiceLayerDialog()};
 $('partTools').onchange=e=>{if(e.target.id==='staffChoice')chooseWritingLayer(active(),+e.target.value);else if(e.target.id==='voiceChoice')chooseWritingLayer(active(),staff,e.target.value);controls()};
@@ -3014,7 +3168,7 @@ document.addEventListener('keydown',e=>{
  if(e.altKey)return;
  if(k==='delete'||k==='backspace'){e.preventDefault();removeSelected()}else if(k==='arrowleft'||k==='arrowright'){e.preventDefault();shiftCursor(k==='arrowright'?1:-1)}else if(k==='l'){lyricDialog(getEvent())}else if(k==='escape'){modeTo('select')}else if(k==='w'){modeTo('write')}else if(k==='['||k===']'){entryOct=Math.max(0,Math.min(9,entryOct+(k===']'?1:-1)));uiSyncOctave();toast('Keyboard entry octave '+entryOct)}
  else if(/^[1-5]$/.test(k)){duration=[.25,.5,1,2,4][Number(k)-1];modeTo('write')}else if(k==='.'){dotted=!dotted;modeTo('write')}
- else if(mode==='write'&&(/^[a-g]$/.test(k)||k==='r')){e.preventDefault();change(()=>writeAt(cursor,pitch(k==='r'?'C':k.toUpperCase(),0,entryOct),k==='r'||restEntry))}
+ else if(mode==='write'&&(/^[a-g]$/.test(k)||k==='r')){e.preventDefault();change(()=>enterPitch(cursor,pitch(k==='r'?'C':k.toUpperCase(),0,entryOct),k==='r'||restEntry,e.shiftKey||splitArmed,{held:e.shiftKey,force:splitArmed}))}
 });
 for(const [id,k,l] of [['new','new','New'],['open','open','Open'],['save','save','Save'],['print','print','Print score'],['help','help'],['undo','undo'],['redo','redo'],['plus','plus'],['minus','minus'],['play','play','Play'],['transLabel','transpose','Transpose'],['detailsLabel','settings','Score details'],['addbarLabel','bars','Add measure'],['addpart','plus'],['close','close'],['statusIcon','entry'],['viewIcon','score'],['mobileTools','tools']])btnLabel(id,k,l);
 function init(){
@@ -3138,10 +3292,10 @@ function uiSetup() {
   if (!key || !active()) return;
   change(() => {
    restEntry = false;
-   writeAt(cursor, pitch(key.dataset.pitch, 0, entryOct), false);
+   enterPitch(cursor,pitch(key.dataset.pitch,0,entryOct),false,e.shiftKey||splitArmed,{held:e.shiftKey,force:splitArmed});
   });
  };
- $('padRest').onclick = () => { if (active()) change(() => writeAt(cursor, pitch('C', 0, entryOct), true)); };
+ $('padRest').onclick = e => { if (active()) change(() => enterPitch(cursor,pitch('C',0,entryOct),true,e.shiftKey||splitArmed)); };
  $('padDuration').onclick = () => uiSetPanel(true, $('rhythm').querySelector('[aria-pressed="true"]'));
  $('prevNote').onclick = () => shiftCursor(-1);
  $('nextNote').onclick = () => shiftCursor(1);

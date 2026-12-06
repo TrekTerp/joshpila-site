@@ -28,6 +28,11 @@ const tools = [
     description: "Combine PDFs, put pages in order, add notes, and edit supported text right in your browser.",
     href: "/workshop/pdf-workbench/PDF-Workbench.html",
   },
+  {
+    id: "folio", title: "Folio", image: "/workshop/folio/folio.svg",
+    description: "Read, navigate, and visually edit Markdown. Open a project folder, follow its outline, and download your revised notes.",
+    href: "/workshop/folio/",
+  },
 ];
 
 export function WorkshopLanding({ returnLink }: { returnLink: ReactNode }) {

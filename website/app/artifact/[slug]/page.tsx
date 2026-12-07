@@ -9,6 +9,7 @@ export default async function CalmArtifactPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const artifact = artifactPages.find((artifact) => artifact.id === slug);
   if (!artifact) notFound();
+  if (slug === "workshop") return <noscript><a href="/workshop/">Open The Workshop</a></noscript>;
   if (slug === "sky") return <AstronomyRouteBridge fallback="/astronomy/" />;
   if (slug === "patterns") return <RedirectClient href="/patterns/" />;
   if (artifact.href) return <RedirectClient href={artifact.href}/>;

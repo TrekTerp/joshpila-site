@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { sectionMetadata } from "./section-metadata";
 import "./globals.css";
+import { WorkshopHost } from "./workshop-host";
 import { CabinetTransitionProvider } from "./cabinet-transition";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased"><CabinetTransitionProvider>{children}</CabinetTransitionProvider></body>
+      <body className="antialiased"><CabinetTransitionProvider><WorkshopHost>{children}</WorkshopHost></CabinetTransitionProvider></body>
     </html>
   );
 }

@@ -4,10 +4,12 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import * as THREE from "three";
 import { artifacts, artifactHref, originArtifact, type Artifact } from "./data";
 import type { PlanetDepartureFrame } from "./cabinet-transition";
+import { captureForge, type ForgeDeparture } from "./forge-departure";
 import { createOrreryCursorLight } from "./orrery-cursor-light";
 import { worldTextureUrl } from "./world-textures";
 
 type OrrerySceneProps = {
+  captureWorkshop?: (capture: (() => ForgeDeparture | null) | null) => void;
   selectedId: string | null;
   quiet: boolean;
   onSelect: (item: Artifact) => void;
@@ -333,7 +335,7 @@ function rectangleCoversCircleCenter(
     circle.y > rectangle.top && circle.y < rectangle.top + rectangle.height;
 }
 
-export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, transitionActive = false, onDepartureFrame }: OrrerySceneProps) {
+export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onClear, onNavigate, transitionActive = false, onDepartureFrame }: OrrerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const originRef = useRef<HTMLButtonElement>(null);
@@ -828,8 +830,8 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
     let elapsed = 0;
     let animationFrame = 0;
     let departureCaptured = false;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fitCamera = (width: number, height: number) => {
       const aspect = width / Math.max(height, 1);
       const elevation = THREE.MathUtils.degToRad(aspect > 1.75 ? 47 : aspect < 0.85 ? 68 : 57);
@@ -952,6 +954,7 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
     const resize = () => {
       const width = mount.clientWidth;
       const height = mount.clientHeight;
+      if (!width || !height) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
       fitCamera(width, height);
@@ -968,11 +971,24 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
     observer.observe(mount);
     resize();
 
+    const workshopIndex = artifacts.findIndex((item) => item.id === "workshop");
+    let holdingWorkshop = false;
+    captureWorkshop?.(() => {
+      if (holdingWorkshop) return null;
+      const mesh = worldMeshes[workshopIndex];
+      const frame = captureForge(renderer, scene, camera, mesh, screenWorlds[workshopIndex], mount);
+      if (!frame) return null;
+      holdingWorkshop = true;
+      mesh.visible = false;
+      renderer.render(scene, camera);
+      return { ...frame, release() { mesh.visible = true; holdingWorkshop = false; } };
+    });
+
     const render = () => {
       const delta = Math.min(clock.getDelta(), 0.05);
       // The captured planet now belongs to the transition layer. Keep the frozen scene
       // available for cancellation without spending a full WebGL render behind it.
-      if (transitionRef.current && departureCaptured) {
+      if (holdingWorkshop || document.hidden || !mount.getClientRects().length || (transitionRef.current && departureCaptured)) {
         animationFrame = requestAnimationFrame(render);
         return;
       }
@@ -1315,6 +1331,7 @@ export function OrreryScene({ selectedId, quiet, onSelect, onClear, onNavigate, 
       renderer.domElement.removeEventListener("pointermove", markPointerTarget);
       renderer.domElement.removeEventListener("pointerleave", clearPointerTarget);
       window.removeEventListener("keydown", clearFromKeyboard);
+      captureWorkshop?.(null);
       renderer.dispose();
       starfieldTexture?.dispose();
       scene.background = null;

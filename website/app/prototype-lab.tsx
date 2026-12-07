@@ -2,45 +2,63 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { artifactPages, artifactHref, type Artifact } from "./data";
 import { useCabinetTransition } from "./cabinet-transition";
 import { BrandMark } from "./brand-mark";
-import { WorkshopLanding } from "./workshop-landing";
+import { OrreryChart } from "./orrery-chart";
+import { useWorkshopEntrance } from "./workshop-host";
+import type { ForgeDeparture } from "./forge-departure";
 import { AstronomyLanding } from "./sky-landing";
 import { OriginArticle, PatternsArticle } from "./content-rooms";
 import { RouteArrow } from "./route-arrow";
 
 const OrreryScene = lazy(() => import("./orrery-scene").then((module) => ({ default: module.OrreryScene })));
 
-function SubjectLinks() {
-  return <nav className="subject-index" aria-label="Browse subjects">{artifactPages.map((item) => <Link key={item.id} href={artifactHref(item)}>{item.short}</Link>)}</nav>;
+function SubjectLinks({ openWorkshop }: { openWorkshop?: () => void }) {
+  return <nav className="subject-index" aria-label="Browse subjects">{artifactPages.map((item) => <Link key={item.id} href={artifactHref(item)} onClick={event => {
+    if (item.id !== "workshop" || !openWorkshop || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.currentTarget.closest("details")?.removeAttribute("open");
+    openWorkshop();
+  }}>{item.short}</Link>)}</nav>;
 }
 
-function SiteHeader({ quiet, setQuiet }: { quiet: boolean; setQuiet: (value: boolean) => void }) {
+function SiteHeader({ quiet, setQuiet, openWorkshop }: { quiet: boolean; setQuiet: (value: boolean) => void; openWorkshop?: () => void }) {
   return <header className="lab-header orrery-header">
     <Link className="lab-brand" href="/" aria-label="Josh Pila home"><BrandMark /><span><strong>Josh Pila</strong></span></Link>
     <div className="view-controls">
-      <details className="subject-menu"><summary>Explore</summary><SubjectLinks /></details>
+      <details className="subject-menu"><summary>Explore</summary><SubjectLinks openWorkshop={openWorkshop} /></details>
       <label className="motion-switch"><input type="checkbox" checked={quiet} onChange={(event) => setQuiet(event.target.checked)} /><span aria-hidden="true" /> Reduce motion</label>
     </div>
   </header>;
 }
 
-class OrreryBoundary extends Component<{ children: ReactNode }, { unavailable: boolean }> {
+class OrreryBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { unavailable: boolean }> {
   state = { unavailable: false };
   static getDerivedStateFromError() { return { unavailable: true }; }
   render() {
-    if (this.state.unavailable) return <section className="orrery-fallback" aria-label="Explore the collection"><h2>Explore the collection</h2><p>The Orrery isn’t available in this browser. All the destinations are here.</p><SubjectLinks /></section>;
+    if (this.state.unavailable) return this.props.fallback;
     return this.props.children;
   }
 }
 
 export function OrreryHome() {
   const [quiet, setQuiet] = useState(false);
+  const startWorkshop = useWorkshopEntrance();
+  const forge = useRef<(() => ForgeDeparture | null) | null>(null);
+  const registerForge = useCallback((capture: (() => ForgeDeparture | null) | null) => { forge.current = capture; }, []);
+  const openWorkshop = () => startWorkshop(forge.current, quiet || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    try { setQuiet(localStorage.getItem("orrery-workshop-motion") === "paused"); } catch {}
+  }, []);
+  function updateMotion(value: boolean) {
+    setQuiet(value);
+    try { localStorage.setItem("orrery-workshop-motion", value ? "paused" : "running"); } catch {}
+  }
   return <main className={`site-shell concept-orrery ${quiet ? "quiet-motion" : ""}`}>
-    <SiteHeader quiet={quiet} setQuiet={setQuiet} />
-    <Orrery quiet={quiet} />
+    <SiteHeader quiet={quiet} setQuiet={updateMotion} openWorkshop={openWorkshop} />
+    <Orrery quiet={quiet} registerForge={registerForge} openWorkshop={openWorkshop} />
   </main>;
 }
 
@@ -55,7 +73,11 @@ function SelectedWorldFromQuery({ onSelected }: { onSelected: (item: Artifact) =
   return null;
 }
 
-function Orrery({ quiet }: { quiet: boolean }) {
+function Orrery({ quiet, registerForge, openWorkshop }: {
+  quiet: boolean;
+  registerForge: (capture: (() => ForgeDeparture | null) | null) => void;
+  openWorkshop: () => void;
+}) {
   const router = useRouter();
   const cabinetTransition = useCabinetTransition();
   const [selected, setSelected] = useState<Artifact | null>(null);
@@ -96,7 +118,7 @@ function Orrery({ quiet }: { quiet: boolean }) {
     };
   }, []);
   const chooseWorld = (item: Artifact) => {
-    if (item.id === "sky" || item.id === "origin") {
+    if (item.id === "sky" || item.id === "origin" || item.id === "workshop") {
       navigateToWorld(item);
       return;
     }
@@ -106,6 +128,10 @@ function Orrery({ quiet }: { quiet: boolean }) {
   const clearSelection = () => setSelected(null);
   const navigateToWorld = (item: Artifact, destination?: string) => {
     if (departing) return;
+    if (item.id === "workshop") {
+      openWorkshop();
+      return;
+    }
     setSelected(item);
     if (item.id === "cocktails") cabinetTransition.prepare();
     setDeparting(true);
@@ -131,8 +157,12 @@ function Orrery({ quiet }: { quiet: boolean }) {
       <Suspense><SelectedWorldFromQuery onSelected={setSelected} /></Suspense>
       <div className="concept-intro orrery-intro"><h1 id="concept-title">Orrery Ascendant</h1><span>Astronomy, games, recipes, and other projects.</span></div>
       <div className="orrery-viewport">
-        <OrreryBoundary><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
+        <OrreryBoundary fallback={<OrreryChart registerCapture={registerForge} visit={item => {
+          if (item.id === "workshop") navigateToWorld(item);
+          else window.location.assign(artifactHref(item));
+        }} />}><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
           <OrreryScene
+            captureWorkshop={registerForge}
             selectedId={selected?.id ?? null}
             quiet={quiet}
             onSelect={chooseWorld}
@@ -184,7 +214,7 @@ export function ArtifactPage({ id }: { id: string }) {
     <main className={`artifact-page artifact-${id}`}>
       <a className="room-skip-link" href="#room-content">Skip to content</a>
       <ArtifactNavigation currentId={id} />
-      {id === "origin" ? <OriginArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "patterns" ? <PatternsArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "workshop" ? <WorkshopLanding returnLink={<ReturnToOrrery item={item} />} /> : id === "sky" ? <div id="room-content" tabIndex={-1}><AstronomyLanding /></div> : id === "writing" ? (
+      {id === "origin" ? <OriginArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "patterns" ? <PatternsArticle returnLink={<ReturnToOrrery item={item} />} /> : id === "sky" ? <div id="room-content" tabIndex={-1}><AstronomyLanding /></div> : id === "writing" ? (
         <article className="writing-entry" id="room-content" tabIndex={-1}>
           <p className="article-kicker">{item.eyebrow}</p>
           <h1>{item.title}</h1>

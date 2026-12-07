@@ -1,0 +1,12 @@
+.chart-plate{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#0a1724,#02050a 75%)}
+.chart-instrument{width:min(100%,calc(105svh * 1.254),1500px);aspect-ratio:840/670;position:absolute;top:52%;left:50%;transform:translate(-50%,-50%)}
+.chart-case,.chart-instrument svg{width:100%;height:100%;position:absolute;inset:0}
+.chart-case{mask-image:radial-gradient(ellipse at center,black 52%,#000e 63%,transparent 76%)}
+.chart-instrument svg{pointer-events:none;opacity:.65;stroke-width:.75}
+.chart-label,.chart-marker{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+.chart-label{padding:8px 12px;background:#07121eef;border:1px solid #607984;color:#dce7ea;border-radius:4px;font:bold 13px Arial,sans-serif;white-space:nowrap;box-shadow:inset 2px 0 var(--accent)}
+.chart-label:hover,.chart-label:focus-visible{color:#fff;border-color:var(--accent);background:#192733}
+.chart-marker{width:32px;height:32px;border-radius:50%;background:transparent;padding:0}
+.chart-forge{position:absolute;left:44.5753%;top:23.6800%;width:1.95759%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.chart-forge img{position:absolute;left:-6.25%;top:-6.25%;width:112.5%;height:112.5%}
+@media(max-width:600px){.chart-instrument{top:49%;width:100%}.chart-label{padding:7px 5px;font-size:11px;white-space:normal;min-height:32px}.chart-label:last-child{white-space:nowrap}}

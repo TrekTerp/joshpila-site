@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 import * as THREE from "three";
 import { artifacts, artifactHref, originArtifact, type Artifact } from "./data";
-import type { PlanetDepartureFrame } from "./cabinet-transition";
+import { WorldDetail } from "./world-detail";
 import { captureForge, type ForgeDeparture } from "./forge-departure";
 import { createOrreryCursorLight } from "./orrery-cursor-light";
 import { worldTextureUrl } from "./world-textures";
@@ -15,8 +15,7 @@ type OrrerySceneProps = {
   onSelect: (item: Artifact) => void;
   onClear: () => void;
   onNavigate: (item: Artifact, destination?: string) => void;
-  transitionActive?: boolean;
-  onDepartureFrame?: (frame: PlanetDepartureFrame) => void;
+  captureCabinet: (capture: (() => ForgeDeparture | null) | null) => void;
 };
 
 type WorldStyle = "ocean" | "atlas" | "lattice" | "archive" | "gas" | "forge" | "arcade";
@@ -335,7 +334,7 @@ function rectangleCoversCircleCenter(
     circle.y > rectangle.top && circle.y < rectangle.top + rectangle.height;
 }
 
-export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onClear, onNavigate, transitionActive = false, onDepartureFrame }: OrrerySceneProps) {
+export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onClear, onNavigate, captureCabinet }: OrrerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const originRef = useRef<HTMLButtonElement>(null);
@@ -348,15 +347,10 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
   const hoveredRef = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
   const onClearRef = useRef(onClear);
-  const transitionRef = useRef(transitionActive);
-  const departureFrameRef = useRef(onDepartureFrame);
-
   useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
   useEffect(() => { quietRef.current = quiet; }, [quiet]);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { onClearRef.current = onClear; }, [onClear]);
-  useEffect(() => { transitionRef.current = transitionActive; }, [transitionActive]);
-  useEffect(() => { departureFrameRef.current = onDepartureFrame; }, [onDepartureFrame]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -822,14 +816,13 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
     renderer.domElement.addEventListener("pointermove", markPointerTarget);
     renderer.domElement.addEventListener("pointerleave", clearPointerTarget);
     const clearFromKeyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClearRef.current();
+      if (event.key === "Escape" && !holdingPlanet) onClearRef.current();
     };
     window.addEventListener("keydown", clearFromKeyboard);
 
     const clock = new THREE.Clock();
     let elapsed = 0;
     let animationFrame = 0;
-    let departureCaptured = false;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fitCamera = (width: number, height: number) => {
@@ -971,28 +964,31 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
     observer.observe(mount);
     resize();
 
-    const workshopIndex = artifacts.findIndex((item) => item.id === "workshop");
-    let holdingWorkshop = false;
-    captureWorkshop?.(() => {
-      if (holdingWorkshop) return null;
-      const mesh = worldMeshes[workshopIndex];
-      const frame = captureForge(renderer, scene, camera, mesh, screenWorlds[workshopIndex], mount);
+    let holdingPlanet = false;
+    const worldCapture = (id: "workshop" | "cocktails") => () => {
+      const index = artifacts.findIndex((item) => item.id === id);
+
+      if (holdingPlanet) return null;
+      const mesh = worldMeshes[index];
+      const frame = captureForge(renderer, scene, camera, mesh, screenWorlds[index], mount, id === "workshop");
       if (!frame) return null;
-      holdingWorkshop = true;
+      holdingPlanet = true;
       mesh.visible = false;
       renderer.render(scene, camera);
-      return { ...frame, release() { mesh.visible = true; holdingWorkshop = false; } };
-    });
+      return { ...frame, release() { mesh.visible = true; holdingPlanet = false; } };
+    };
+    captureWorkshop?.(worldCapture("workshop"));
+    captureCabinet(worldCapture("cocktails"));
 
     const render = () => {
       const delta = Math.min(clock.getDelta(), 0.05);
       // The captured planet now belongs to the transition layer. Keep the frozen scene
       // available for cancellation without spending a full WebGL render behind it.
-      if (holdingWorkshop || document.hidden || !mount.getClientRects().length || (transitionRef.current && departureCaptured)) {
+      if (holdingPlanet || document.hidden || !mount.getClientRects().length) {
         animationFrame = requestAnimationFrame(render);
         return;
       }
-      const motionAllowed = !quietRef.current && !reducedMotion.matches && !transitionRef.current;
+      const motionAllowed = !quietRef.current && !reducedMotion.matches;
       if (motionAllowed) elapsed += delta;
       const sceneTime = elapsed;
       sunMaterial.uniforms.uTime.value = sceneTime;
@@ -1043,10 +1039,10 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       system.updateMatrixWorld(true);
       camera.updateMatrixWorld(true);
       cursorLight.update(
-        lightPointerActive && !transitionRef.current ? lightPointer : null,
+        lightPointerActive ? lightPointer : null,
         camera,
         delta,
-        quietRef.current || reducedMotion.matches || transitionRef.current,
+        quietRef.current || reducedMotion.matches,
       );
       const viewportWidth = mount.clientWidth;
       const viewportHeight = mount.clientHeight;
@@ -1263,55 +1259,6 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
 
       renderer.render(scene, camera);
 
-      if (transitionRef.current && selectedRef.current === "cocktails" && !departureCaptured) {
-        const cocktailsIndex = artifacts.findIndex((item) => item.id === "cocktails");
-        const circle = screenWorlds[cocktailsIndex];
-        if (circle && Number.isFinite(circle.x) && Number.isFinite(circle.y) && circle.rawRadius > 1) {
-          const captureRadius = circle.rawRadius * 1.18;
-          const captureSize = 640;
-          const capture = document.createElement("canvas");
-          capture.width = captureSize;
-          capture.height = captureSize;
-          const context = capture.getContext("2d");
-          if (context) {
-            const scaleX = renderer.domElement.width / Math.max(1, mount.clientWidth);
-            const scaleY = renderer.domElement.height / Math.max(1, mount.clientHeight);
-            context.clearRect(0, 0, captureSize, captureSize);
-            context.save();
-            context.beginPath();
-            context.arc(captureSize / 2, captureSize / 2, captureSize / 2 - 1, 0, Math.PI * 2);
-            context.clip();
-            context.drawImage(
-              renderer.domElement,
-              (circle.x - captureRadius) * scaleX,
-              (circle.y - captureRadius) * scaleY,
-              captureRadius * 2 * scaleX,
-              captureRadius * 2 * scaleY,
-              0,
-              0,
-              captureSize,
-              captureSize,
-            );
-            context.restore();
-            const mountBounds = mount.getBoundingClientRect();
-            departureCaptured = true;
-            worldMeshes[cocktailsIndex].visible = false;
-            renderer.render(scene, camera);
-            departureFrameRef.current?.({
-              image: capture.toDataURL("image/png"),
-              centerX: mountBounds.left + circle.x,
-              centerY: mountBounds.top + circle.y,
-              radius: captureRadius,
-              viewportWidth: window.innerWidth,
-              viewportHeight: window.innerHeight,
-            });
-          }
-        }
-      } else if (!transitionRef.current) {
-        const cocktailsIndex = artifacts.findIndex((item) => item.id === "cocktails");
-        if (cocktailsIndex >= 0) worldMeshes[cocktailsIndex].visible = true;
-        departureCaptured = false;
-      }
       // Labels start at the stage's top-left corner; reveal them once a frame has placed them.
       if (!mount.dataset.ready) mount.dataset.ready = "true";
       animationFrame = requestAnimationFrame(render);
@@ -1332,6 +1279,7 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       renderer.domElement.removeEventListener("pointerleave", clearPointerTarget);
       window.removeEventListener("keydown", clearFromKeyboard);
       captureWorkshop?.(null);
+      captureCabinet(null);
       renderer.dispose();
       starfieldTexture?.dispose();
       scene.background = null;
@@ -1403,7 +1351,12 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
             ref={(node) => { ringLabelRefs.current[index] = node; }}
             className={selectedId === item.id ? "selected" : ""}
             href={artifactHref(item)}
-            onClick={(event) => followLink(event, item)}
+            onClick={(event) => {
+              if (item.id === "sky" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                onSelect(item);
+              } else followLink(event, item);
+            }}
             onMouseEnter={() => { hoveredRef.current = item.id; }}
             onMouseLeave={() => { hoveredRef.current = null; }}
             onFocus={() => { hoveredRef.current = item.id; }}
@@ -1416,23 +1369,7 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       </nav>
       {selectedArtifact && <>
         <span ref={leaderRef} className="orrery-detail-leader visible" aria-hidden="true" />
-        <aside ref={detailRef} className="orrery-world-detail visible" aria-live="polite">
-          <button className="orrery-detail-close" type="button" onClick={onClear} aria-label="Close details">×</button>
-          <p>{selectedArtifact.short}</p>
-          <h2>{selectedArtifact.title}</h2>
-          <p>{selectedArtifact.description}</p>
-          <a
-            href={artifactHref(selectedArtifact)}
-            onClick={(event) => followLink(event, selectedArtifact)}
-          >Open {selectedArtifact.collections ? selectedArtifact.title : selectedArtifact.short}</a>
-          {selectedArtifact.collections ? (
-            <nav className="orrery-collection-links" aria-label="Game collections">
-              {selectedArtifact.collections.map(({ label, href }) => (
-                <a key={href} href={href} onClick={(event) => followLink(event, selectedArtifact, href)}>{label}</a>
-              ))}
-            </nav>
-          ) : <small>{selectedArtifact.status}</small>}
-        </aside>
+        <WorldDetail detailRef={detailRef} selectedArtifact={selectedArtifact} onClear={onClear} followLink={followLink} />
       </>}
     </div>
   );

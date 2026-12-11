@@ -10,3 +10,8 @@
 .chart-forge{position:absolute;left:44.5753%;top:23.6800%;width:1.95759%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .chart-forge img{position:absolute;left:-6.25%;top:-6.25%;width:112.5%;height:112.5%}
 @media(max-width:600px){.chart-instrument{top:49%;width:100%}.chart-label{padding:7px 5px;font-size:11px;white-space:normal;min-height:32px}.chart-label:last-child{white-space:nowrap}}
+.chart-plate .orrery-world-detail { right: 5%; bottom: 8%; width: min(356px, 40%); }
+.chart-label[aria-pressed=true] { border-color: var(--accent); }
+@media(max-width:699px) {
+  .chart-plate .orrery-world-detail { bottom: max(12px, calc(100% - 100svh + 92px)) !important; }
+}

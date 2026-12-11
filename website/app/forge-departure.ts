@@ -14,6 +14,7 @@ export type ForgeDeparture = {
 export function captureForge(
   renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera,
   forge: THREE.Mesh, circle: {x: number; y: number; rawRadius: number}, mount: HTMLElement,
+  relight = true,
 ): Omit<ForgeDeparture, "release"> | null {
   if (!circle || circle.rawRadius <= 1 || renderer.getContext().isContextLost()) return null;
   const { x, y, rawRadius: radius } = circle;
@@ -30,13 +31,13 @@ export function captureForge(
     node.layers.enable(layer);
   }
   const surface = document.createElement("canvas");
-  const litSurface = document.createElement("canvas");
+  const litSurface = relight ? document.createElement("canvas") : undefined;
   const ctx = surface.getContext("2d");
-  const litCtx = litSurface.getContext("2d");
-  if (!ctx || !litCtx) return null;
+  const litCtx = litSurface?.getContext("2d");
+  if (!ctx || (relight && !litCtx)) return null;
   const resolution = Math.min(1600, Math.max(1024, Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio)));
   surface.width = surface.height = 384;
-  litSurface.width = litSurface.height = resolution;
+  if (litSurface) litSurface.width = litSurface.height = resolution;
   const fog = scene.fog;
   const key = new THREE.DirectionalLight(0xffeddf, 3);
   const fill = new THREE.HemisphereLight(0xf4ecff, 0x634b70, 1.8);
@@ -55,13 +56,14 @@ export function captureForge(
     renderer.setSize(surface.width / renderer.getPixelRatio(), surface.height / renderer.getPixelRatio(), false);
     renderer.render(scene, closeup);
     ctx.drawImage(renderer.domElement, 0, 0, surface.width, surface.height);
-    // The close-up is lit at the destination. Keep the source camera and the
-    // exact same texture coordinates so the light can rise without a dissolve between poses.
-    scene.fog = null;
-    scene.add(key, key.target, fill);
-    renderer.setSize(logicalSize, logicalSize, false);
-    renderer.render(scene, closeup);
-    litCtx.drawImage(renderer.domElement, 0, 0, resolution, resolution);
+    // Only Workshop uses the second, relit close-up.
+    if (litCtx) {
+      scene.fog = null;
+      scene.add(key, key.target, fill);
+      renderer.setSize(logicalSize, logicalSize, false);
+      renderer.render(scene, closeup);
+      litCtx.drawImage(renderer.domElement, 0, 0, resolution, resolution);
+    }
     captured = true;
   } finally {
     for (const [node, mask] of masks) node.layers.mask = mask;

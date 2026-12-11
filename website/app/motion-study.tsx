@@ -94,10 +94,30 @@ function CabinetNavigator({ phase, section, selectSection, selectYear, selectedY
   const archiveOpen = phase >= 4;
   const touchStart = useRef<number | null>(null);
   const swiped = useRef(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
+  const focusAfterOpening = useRef(false);
+  const closeDoor = useCallback(() => {
+    focusAfterOpening.current = false;
+    setPhase(2);
+    requestAnimationFrame(() => opener.current?.focus());
+  }, [setPhase]);
+  useEffect(() => {
+    if (ready && focusAfterOpening.current) {
+      focusAfterOpening.current = false;
+      closer.current?.focus({ preventScroll: true });
+    }
+  }, [ready]);
+  useEffect(() => {
+    if (!open || section !== "overview") return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") closeDoor(); };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [open, section, closeDoor]);
   return <nav className={`barrel-navigation projected-navigation ${open ? "barrel-open" : ""} ${ready ? "door-ready" : ""} ${archiveOpen ? "archive-open" : ""}`} aria-label="Cooking and Cocktails cabinet">
-    <button className="door-label cooking-door-control" aria-pressed="false" onClick={() => setPhase(2)} {...targetEvents(setActiveTarget, "cooking")}><strong>Cooking</strong><small>Closed for now</small></button>
-    <button className="door-label cocktail-door-control" aria-pressed={open} onClick={() => setPhase(3)} {...targetEvents(setActiveTarget, "cocktails")}><strong>Cocktails</strong><small>{open ? "Open" : "Open the cabinet"}</small></button>
-    <button type="button" className="cabinet-close-door" hidden={!ready} aria-label="Close cocktail cabinet" title="Close cocktail cabinet" onClick={() => { setPhase(2); requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.cocktail-door-control')?.focus()); }}><span>Close</span></button>
+    <button className="door-label cooking-door-control" disabled><strong>Cooking</strong><small>Closed for now</small></button>
+    <button ref={opener} className="door-label cocktail-door-control" aria-expanded={open} aria-label="Cocktails, open the cabinet" onClick={() => { focusAfterOpening.current = true; setPhase(3); }} {...targetEvents(setActiveTarget, "cocktails")}><strong>Cocktails</strong><small>Open cabinet</small></button>
+    <button ref={closer} type="button" className="cabinet-close-door" hidden={!ready} aria-label="Close cocktail cabinet" onClick={closeDoor}><span>Close</span></button>
     <div className="cabinet-glass-years" role="group" aria-label="Advent years on the glass shelf" aria-hidden={!ready}
       onClickCapture={(event) => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}
       onTouchStart={(event) => { swiped.current = false; touchStart.current = event.touches[0].clientX; }}
@@ -196,7 +216,7 @@ function CabinetShelfPanel({ section, year, onClose, onYearChange }: { section: 
     window.addEventListener("message", closeFromFrame);
     return () => window.removeEventListener("message", closeFromFrame);
   }, [onClose, onYearChange, adventYears]);
-  return <aside id="cabinet-shelf-panel" className="cabinet-shelf-panel" ref={panelRef} tabIndex={-1} aria-labelledby="cabinet-panel-title" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
+  return <aside id="cabinet-shelf-panel" className="cabinet-shelf-panel" ref={panelRef} tabIndex={-1} aria-labelledby="cabinet-panel-title" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
     <header><div><p>{section === "recipes" ? "III · THE RECIPE INDEX" : section === "advent" ? "II · THE DECEMBER COLLECTION" : "I · THE COCKTAIL JOURNAL"}</p><h2 id="cabinet-panel-title">{title}</h2></div><button type="button" onClick={onClose} aria-label={`Close ${title}`}>×</button></header>
     <iframe ref={iframeRef} key={frameRevision} title={title} src={frameSrc} />
   </aside>;
@@ -229,6 +249,9 @@ function MotionStudyContent({ concept, initialYear, initialSection = "overview" 
     if (index >= 0 && (index < yearOffset || index >= yearOffset + GLASSES_PER_SHELF)) setYearOffset(Math.max(0, Math.min(index, adventYears.length - GLASSES_PER_SHELF)));
   }
   const [quiet, setQuiet] = useState(false);
+  useLayoutEffect(() => {
+    try { setQuiet(localStorage.getItem("orrery-workshop-motion") === "paused"); } catch {}
+  }, []);
   const [playing, setPlaying] = useState(false);
   const [activeTarget, setActiveTarget] = useState<InteractionTarget>(null);
   const [cabinetReady, setCabinetReady] = useState(false);
@@ -321,7 +344,9 @@ function MotionStudyContent({ concept, initialYear, initialSection = "overview" 
   const phaseLabel = useMemo(() => phase === 5 ? `Advent ${selectedYear}` : phases[phase].label, [phase, selectedYear]);
   const arrived = phase >= 2;
   return <main className={`motion-study study-${concept} phase-${phase} section-${section} ${quiet ? "quiet-motion" : ""}`}>
-    <StudyHeader quiet={quiet} setQuiet={(value) => { setQuiet(value); if (value && phase === 1) setPhase(2); }} />
+    <StudyHeader quiet={quiet} setQuiet={(value) => { setQuiet(value);
+      try { localStorage.setItem("orrery-workshop-motion", value ? "paused" : "running"); } catch {}
+      if (value && phase === 1) setPhase(2); }} />
     <section className="motion-stage" aria-labelledby="study-title">
       <div className="study-starfield" aria-hidden="true" />
       {concept === "cabinet"

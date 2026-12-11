@@ -82,9 +82,11 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   const cabinetTransition = useCabinetTransition();
   const [selected, setSelected] = useState<Artifact | null>(null);
   const [departing, setDeparting] = useState(false);
-  const [capturingCabinet, setCapturingCabinet] = useState(false);
+  const cabinetCapture = useRef<(() => ForgeDeparture | null) | null>(null);
+  const registerCabinet = useCallback((capture: (() => ForgeDeparture | null) | null) => {
+    cabinetCapture.current = capture;
+  }, []);
   const departureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const beginCabinetTransition = (frame: Parameters<typeof cabinetTransition.begin>[0]) => cabinetTransition.begin(frame, { quiet });
   useEffect(() => {
     let arrivalTimer: ReturnType<typeof setTimeout> | null = null;
     let arrivalFrame = 0;
@@ -103,22 +105,19 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   useEffect(() => {
     const restore = () => {
       setDeparting(false);
-      setCapturingCabinet(false);
       if (departureTimer.current) clearTimeout(departureTimer.current);
     };
     // React can reconnect this scene's effects with its departure state retained.
     // Reset on reactivation as well as full-document browser history restoration.
     restore();
-    window.addEventListener("cabinet-transition-cancel", restore);
     // Cross-site Back may restore this page from the browser's page cache.
     window.addEventListener("pageshow", restore);
     return () => {
-      window.removeEventListener("cabinet-transition-cancel", restore);
       window.removeEventListener("pageshow", restore);
     };
   }, []);
   const chooseWorld = (item: Artifact) => {
-    if (item.id === "sky" || item.id === "origin" || item.id === "workshop") {
+    if (item.id === "origin" || item.id === "workshop") {
       navigateToWorld(item);
       return;
     }
@@ -127,18 +126,17 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   };
   const clearSelection = () => setSelected(null);
   const navigateToWorld = (item: Artifact, destination?: string) => {
-    if (departing) return;
+    if (departing || cabinetTransition.active) return;
     if (item.id === "workshop") {
       openWorkshop();
       return;
     }
     setSelected(item);
-    if (item.id === "cocktails") cabinetTransition.prepare();
-    setDeparting(true);
     if (item.id === "cocktails") {
-      setCapturingCabinet(true);
+      cabinetTransition.begin(cabinetCapture.current, quiet);
       return;
     }
+    setDeparting(true);
     const href = destination ?? artifactHref(item);
     const navigate = () => {
       // Preserve the departing selection for browser Back as well as return links.
@@ -153,14 +151,15 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
     departureTimer.current = setTimeout(navigate, skipMotion ? 0 : 460);
   };
   return (
-    <section className={`concept-stage orrery-stage ${selected ? "orrery-engaged" : ""} ${departing && !capturingCabinet ? "orrery-departing" : ""} ${capturingCabinet ? "orrery-cabinet-departing" : ""}`} aria-labelledby="concept-title">
+    <section className={`concept-stage orrery-stage ${selected ? "orrery-engaged" : ""} ${departing ? "orrery-departing" : ""} ${cabinetTransition.active ? "orrery-cabinet-departing" : ""}`} aria-labelledby="concept-title">
       <Suspense><SelectedWorldFromQuery onSelected={setSelected} /></Suspense>
       <div className="concept-intro orrery-intro"><h1 id="concept-title">Orrery Ascendant</h1><span>Astronomy, games, recipes, and other projects.</span></div>
       <div className="orrery-viewport">
-        <OrreryBoundary fallback={<OrreryChart registerCapture={registerForge} visit={item => {
-          if (item.id === "workshop") navigateToWorld(item);
-          else window.location.assign(artifactHref(item));
-        }} />}><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
+        <OrreryBoundary fallback={<OrreryChart registerCapture={registerForge} registerCabinet={registerCabinet}
+          selected={selected} onClear={clearSelection} onNavigate={navigateToWorld} visit={item => {
+            if (item.id === "sky" || item.id === "cocktails" || item.id === "workshop") chooseWorld(item);
+            else window.location.assign(artifactHref(item));
+          }} />}><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
           <OrreryScene
             captureWorkshop={registerForge}
             selectedId={selected?.id ?? null}
@@ -168,8 +167,7 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
             onSelect={chooseWorld}
             onClear={clearSelection}
             onNavigate={navigateToWorld}
-            transitionActive={capturingCabinet}
-            onDepartureFrame={beginCabinetTransition}
+            captureCabinet={registerCabinet}
           />
         </Suspense></OrreryBoundary>
       </div>

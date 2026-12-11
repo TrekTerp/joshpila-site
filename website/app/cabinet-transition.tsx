@@ -1,273 +1,171 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Registered full-canvas transition plates must remain pixel-identical. */
-
 import { usePathname, useRouter } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { ForgeDeparture } from "./forge-departure";
+import { CabinetBody, CLOSED, OPEN, PLANET, GRAIN, center, fitArtwork } from "./cabinet-body";
 
-export type PlanetDepartureFrame = {
-  image: string;
-  centerX: number;
-  centerY: number;
-  radius: number;
-  viewportWidth: number;
-  viewportHeight: number;
-};
-
-export type CabinetArtLayout = {
-  left: number;
-  top: number;
-  scale: number;
-};
-
-type TransitionPhase = "preparing" | "approaching" | "closed" | "handoff";
-
-type TransitionRun = {
-  id: number;
-  frame: PlanetDepartureFrame;
-  phase: TransitionPhase;
-  target: CabinetArtLayout;
-  sourcePath: string;
-  reduced: boolean;
-};
-
-type CabinetTransitionContextValue = {
+type Capture = () => ForgeDeparture | null;
+type Run = { frame: ForgeDeparture; phase: "loading" | "zoom" | "waiting" | "release" };
+type Transition = {
   active: boolean;
   prepare: () => void;
-  begin: (frame: PlanetDepartureFrame, options?: { quiet?: boolean }) => void;
-  reportDestinationLayout: (layout: CabinetArtLayout) => void;
+  begin: (capture: Capture | null, quiet: boolean) => void;
+  arrived: () => void;
 };
+const Context = createContext<Transition>({ active: false, prepare() {}, begin() {}, arrived() {} });
+export const useCabinetTransition = () => useContext(Context);
+const destination = "/study/cabinet/";
+const sources = [CLOSED, OPEN, PLANET, GRAIN];
 
-const CabinetTransitionContext = createContext<CabinetTransitionContextValue>({
-  active: false,
-  prepare: () => undefined,
-  begin: () => undefined,
-  reportDestinationLayout: () => undefined,
-});
-
-const transitionAssets = [
-  "/cabinet-r3/transition-planet-k1.png",
-  "/cabinet-r3/transition-construction-k2.png",
-  "/cabinet-r3/transition-cabinet-closed-k3.png",
-  "/cabinet-r3/cabinet-state-000.png",
-  "/cabinet-r3/cabinet-state-120.png",
-] as const;
-
-const ART_WIDTH = 1536;
-const ART_HEIGHT = 1024;
-const BODY_CENTER_X = 627;
-const BODY_CENTER_Y = 456;
-const PLANET_DIAMETER = 700;
-const OPEN_ENVELOPE = { left: 270, top: 100, right: 1278, bottom: 808 };
-
-function fittedTransitionLayout(width: number, height: number): CabinetArtLayout {
-  const padding = Math.max(12, Math.min(28, width * 0.025));
-  const envelopeWidth = OPEN_ENVELOPE.right - OPEN_ENVELOPE.left;
-  const envelopeHeight = OPEN_ENVELOPE.bottom - OPEN_ENVELOPE.top;
-  const scale = Math.min(
-    2,
-    Math.max(0.12, (width - padding * 2) / envelopeWidth),
-    Math.max(0.12, (height - padding * 2) / envelopeHeight),
-  );
-  return {
-    left: (width - envelopeWidth * scale) / 2 - OPEN_ENVELOPE.left * scale,
-    top: (height - envelopeHeight * scale) / 2 - OPEN_ENVELOPE.top * scale,
-    scale,
-  };
+function loadArt() {
+  return Promise.all(sources.map(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return image;
+  }));
 }
 
-function sourceLayout(frame: PlanetDepartureFrame): CabinetArtLayout {
-  const scale = (frame.radius * 2) / PLANET_DIAMETER;
-  return {
-    left: frame.centerX - BODY_CENTER_X * scale,
-    top: frame.centerY - BODY_CENTER_Y * scale,
-    scale,
-  };
-}
-
-function transformFor(layout: CabinetArtLayout) {
-  return `translate3d(${layout.left}px, ${layout.top}px, 0) scale(${layout.scale})`;
-}
-
-export function useCabinetTransition() {
-  return useContext(CabinetTransitionContext);
+function Approach({ run, skip, finish }: { run: Run; skip: () => void; finish: () => void }) {
+  const mount = useRef<HTMLDivElement>(null);
+  const globe = useRef<HTMLDivElement>(null);
+  const { frame, phase } = run;
+  const [target, setTarget] = useState(() => fitArtwork(1, 1, false, false));
+  useLayoutEffect(() => {
+    const box = mount.current!;
+    const update = () => {
+      const bounds = box.getBoundingClientRect();
+      const fit = fitArtwork(box.clientWidth, box.clientHeight, false, false);
+      setTarget({ ...fit, left: fit.left + bounds.left, top: fit.top + bounds.top });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    if (frame.surface) globe.current!.replaceChildren(frame.surface);
+    return () => observer.disconnect();
+  }, [frame]);
+  const scale = frame.radius / 350;
+  const start = { left:frame.centerX - center.x * scale, top:frame.centerY - center.y * scale, scale };
+  const pose = phase === "loading" ? start : target;
+  return <div className={`cabinet-transition-owner transition-${phase} motion-study study-cabinet section-overview`} role="dialog" aria-label="Approaching Cooking and Cocktails" aria-modal="true">
+    <div className="cabinet-transition-backdrop" aria-hidden="true">
+      <div className="motion-stage"><div className="study-starfield" /><div className="cabinet-art-scene" ref={mount} /></div>
+    </div>
+    <div className="cabinet-transition-art" aria-hidden="true"
+      style={{ transform: `translate3d(${pose.left}px,${pose.top}px,0) scale(${pose.scale})` }}
+      onTransitionEnd={e => { if (e.target === e.currentTarget && e.propertyName === "transform" && phase === "zoom") finish(); }}>
+      <div ref={globe} className="cabinet-source" />
+      <img className={frame.surface ? "cabinet-planet" : "cabinet-planet chart-planet"} src={PLANET} alt="" />
+      <img className="cabinet-grain" src={GRAIN} alt="" />
+      <div className="cabinet-final"><CabinetBody /></div>
+    </div>
+    {(phase === "loading" || phase === "zoom") && <button autoFocus className="cabinet-transition-skip" onClick={skip}>Skip approach</button>}
+  </div>;
 }
 
 export function CabinetTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [run, setRun] = useState<TransitionRun | null>(null);
-  const runId = useRef(0);
-  const deferredToken = useRef(0);
-  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
-  const preload = useRef<Promise<void> | null>(null);
-
-  const clearTimers = useCallback(() => {
-    timers.current.forEach((timer) => clearTimeout(timer));
-    timers.current = [];
-  }, []);
-
-  const prepareAssets = useCallback(() => {
+  const [run, setRun] = useState<Run | null>(null);
+  const preload = useRef<ReturnType<typeof loadArt> | null>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const focusTarget = useRef<"destination" | "origin" | null>(null);
+  // Focus only after React has removed inert from the underlying page.
+  useLayoutEffect(() => {
+    if (run || !focusTarget.current) return;
+    const target = focusTarget.current === "origin" ? origin.current :
+      document.querySelector<HTMLElement>(".cabinet-art-status a, .cocktail-door-control");
+    focusTarget.current = null;
+    target?.focus({ preventScroll:true });
+  }, [run]);
+  const prepare = useCallback(() => {
     if (!preload.current) {
-      preload.current = Promise.all(transitionAssets.map((source) => {
-        const image = new Image();
-        image.src = source;
-        return image.decode();
-      })).then(() => undefined);
+      preload.current = loadArt();
+      void preload.current.catch(() => { preload.current = null; });
     }
-    return preload.current;
-  }, []);
-
-  const cancelRun = useCallback((id?: number) => {
-    if (id !== undefined && runId.current !== id) return;
-    clearTimers();
-    deferredToken.current += 1;
-    runId.current += 1;
-    setRun(null);
-    window.dispatchEvent(new Event("cabinet-transition-cancel"));
-  }, [clearTimers]);
-
-  const goToClosedCabinet = useCallback((id: number, token: number) => {
-    if (runId.current !== id || deferredToken.current !== token) return;
-    setRun((current) => current?.id === id ? { ...current, phase: "closed" } : current);
-    timers.current.push(setTimeout(() => {
-      if (runId.current !== id || deferredToken.current !== token) return;
-      router.push("/study/cabinet?from=orrery");
-    }, 120));
+    router.prefetch(destination);
   }, [router]);
 
-  const begin = useCallback((frame: PlanetDepartureFrame, options?: { quiet?: boolean }) => {
+  const navigate = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("selected","cocktails");
+    window.history.replaceState(window.history.state, "", url);
+    router.push(destination);
+  }, [router]);
+  const begin = useCallback((capture: Capture | null, quiet: boolean) => {
     if (run) return;
-    clearTimers();
-    const id = ++runId.current;
-    const token = ++deferredToken.current;
-    const target = fittedTransitionLayout(window.innerWidth, window.innerHeight);
-    const reduced = Boolean(options?.quiet) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setRun({ id, frame, phase: "preparing", target, sourcePath: pathname, reduced });
-    void prepareAssets().then(() => {
-      if (runId.current !== id || deferredToken.current !== token) return;
-      if (reduced) {
-        goToClosedCabinet(id, token);
-        return;
-      }
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (runId.current !== id || deferredToken.current !== token) return;
-        setRun((current) => current?.id === id ? { ...current, phase: "approaching" } : current);
-        timers.current.push(setTimeout(() => goToClosedCabinet(id, token), 1300));
-      }));
-    }).catch(() => {
-      cancelRun(id);
-    });
-  }, [cancelRun, clearTimers, goToClosedCabinet, pathname, prepareAssets, run]);
-
-  const reportDestinationLayout = useCallback((layout: CabinetArtLayout) => {
-    setRun((current) => {
-      if (!current || pathname !== "/study/cabinet") return current;
-      return { ...current, target: layout, phase: "handoff" };
-    });
-  }, [pathname]);
-
+    if (!capture || quiet || matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate();
+    let frame;
+    try { frame = capture(); } catch { return navigate(); }
+    if (!frame) return navigate();
+    origin.current = document.activeElement as HTMLElement;
+    prepare();
+    setRun({ frame, phase:"loading" });
+  }, [run, navigate, prepare]);
+  const finish = useCallback(() => {
+    setRun(current => current && { ...current, phase:"waiting" });
+    navigate();
+  }, [navigate]);
+  const arrived = useCallback(() => {
+    setRun(current => current?.phase === "waiting" ? { ...current, phase:"release" } : current);
+  }, []);
+  const frame = run?.frame;
   useEffect(() => {
-    if (run?.phase !== "handoff") return;
-    const id = run.id;
-    const token = deferredToken.current;
-    timers.current.push(setTimeout(() => {
-      if (runId.current !== id || deferredToken.current !== token) return;
-      setRun(null);
-    }, 320));
-  }, [run]);
-
-  useEffect(() => {
-    if (!run) return;
-    if (pathname === run.sourcePath || pathname === "/study/cabinet") return;
-    cancelRun(run.id);
-  }, [cancelRun, pathname, run]);
-
-  useEffect(() => {
-    if (!run) return;
-    const update = () => {
-      if (pathname === "/study/cabinet") return;
-      setRun((current) => current ? {
-        ...current,
-        target: fittedTransitionLayout(window.innerWidth, window.innerHeight),
-      } : current);
-    };
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [pathname, run]);
-
-  useEffect(() => {
-    if (!run) return;
-    const previousOverflow = document.body.style.overflow;
+    if (!frame) return;
+    const restore = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const cancel = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || run.phase === "closed" || run.phase === "handoff") return;
-      cancelRun(run.id);
-    };
-    const cancelOnHistory = () => cancelRun(run.id);
-    window.addEventListener("keydown", cancel);
-    window.addEventListener("popstate", cancelOnHistory);
+    const cancel = () => setRun(null);
+    window.addEventListener("popstate", cancel);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", cancel);
-      window.removeEventListener("popstate", cancelOnHistory);
+      frame.release();
+      document.body.style.overflow = restore;
+      window.removeEventListener("popstate", cancel);
     };
-  }, [cancelRun, run]);
-
-  useEffect(() => () => clearTimers(), [clearTimers]);
-
-  const context = useMemo<CabinetTransitionContextValue>(() => ({
-    active: Boolean(run),
-    prepare: () => { void prepareAssets().catch(() => undefined); },
-    begin,
-    reportDestinationLayout,
-  }), [begin, prepareAssets, reportDestinationLayout, run]);
-
-  const skip = () => {
-    if (!run || run.phase === "closed" || run.phase === "handoff") return;
-    clearTimers();
-    const token = ++deferredToken.current;
-    void prepareAssets().then(() => {
-      if (runId.current !== run.id || deferredToken.current !== token) return;
-      goToClosedCabinet(run.id, token);
-    }).catch(() => cancelRun(run.id));
-  };
-
-  const start = run ? sourceLayout(run.frame) : null;
-  const settled = run?.phase === "closed" || run?.phase === "handoff";
-  const layout = run && start
-    ? run.phase === "preparing" ? start : run.target
-    : null;
-  const stageStyle = layout ? {
-    width: `${ART_WIDTH}px`,
-    height: `${ART_HEIGHT}px`,
-    transform: transformFor(layout),
-  } as CSSProperties : undefined;
-
-  return (
-    <CabinetTransitionContext.Provider value={context}>
-      {children}
-      {run && stageStyle && <div className={`cabinet-transition-owner transition-${run.phase} ${run.reduced ? "transition-reduced" : ""}`} role="status" aria-live="polite" aria-label={settled ? "Cooking and Cocktails cabinet ready" : "Approaching Cooking and Cocktails"}>
-        <div className="cabinet-transition-backdrop" aria-hidden="true" />
-        <div className="cabinet-transition-art" style={stageStyle} aria-hidden="true">
-          <img className="transition-live-planet" src={run.frame.image} alt="" />
-          <img className="transition-k1" src="/cabinet-r3/transition-planet-k1.png" alt="" />
-          <img className="transition-k2" src="/cabinet-r3/transition-construction-k2.png" alt="" />
-          <span className="transition-stave-reveal" />
-          <img className="transition-k3" src="/cabinet-r3/transition-cabinet-closed-k3.png" alt="" />
-        </div>
-        {(run.phase === "preparing" || run.phase === "approaching") && <button className="cabinet-transition-skip" type="button" onClick={skip}>Skip approach</button>}
-      </div>}
-    </CabinetTransitionContext.Provider>
-  );
+  }, [frame]);
+  useEffect(() => {
+    if (!run) return;
+    const { phase } = run;
+    let raf = 0;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || phase === "waiting" || phase === "release") return;
+      focusTarget.current = "origin";
+      setRun(null);
+    };
+    window.addEventListener("keydown", escape);
+    if (phase === "loading") {
+      timer = setTimeout(finish, 2400);
+      void preload.current?.then(() => {
+        if (cancelled) return;
+        raf = requestAnimationFrame(() => {
+          raf = requestAnimationFrame(() => setRun({ ...run, phase:"zoom" }));
+        });
+      }).catch(() => { if (!cancelled) finish(); });
+    } else if (phase === "zoom") {
+      // Failsafe for a suppressed transitionend (e.g. an OS motion change).
+      timer = setTimeout(finish, 1800);
+    } else {
+      timer = setTimeout(() => {
+        if (phase === "release") focusTarget.current = "destination";
+        else if (location.pathname.replace(/\/$/,"") !== "/study/cabinet") location.assign(destination);
+        setRun(null);
+      }, phase === "release" ? 220 : 4000);
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [run, finish]);
+  useEffect(() => {
+    if (pathname !== "/" && pathname.replace(/\/$/, "") !== "/study/cabinet") setRun(null);
+  }, [pathname]);
+  const value = useMemo(() => ({active: !!run, prepare, begin, arrived}), [run, prepare, begin, arrived]);
+  return <Context.Provider value={value}>
+    <div style={{display:"contents"}} inert={!!run}>{children}</div>
+    {run && <Approach run={run} skip={finish} finish={finish} />}
+  </Context.Provider>;
 }

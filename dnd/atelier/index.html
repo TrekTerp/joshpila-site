@@ -1241,8 +1241,7 @@ function pine(x,y,s){
  line([[0,-16],[0,-2],[5,-1],[2,-6],[4,-6],[1,-10],[2.7,-10]],null,0,'#273f32bf');line([[-1,-10],[-2,-8]],'#c7ca7c',.85);c.restore()
 }
 // Small, layered pen marks. The same glyphs appear in the editable key.
-function habitat(x,y,s,k){
- const kind=zones[k].mark
+function habitat(x,y,s,k,kind=zones[k].mark){
  if(kind==='pine')return pine(x,y,s)
  c.save();c.translate(x,y);c.scale(s,s)
  const earth='#634c30',green='#424b2e'
@@ -1295,19 +1294,28 @@ for(let y=8;y<H;y+=8)for(let x=8;x<W;x+=9){
   const z=ecology.cells[i],type=zones[z].mark
   const trees=['oak','palm','pine'].includes(type)
   const roll=r()
-  // Retain even sparse original trees at their exact sampled coordinates.
-  if(show('forest')&&roll<world.forest[i]/260){
-   const stand=trees?z:['wood','wood','taiga','seasonal','drywood'][world.wilds.climate]
-   details.push([u,v,.66+r()*.52,habitat,seed,stand])
-  }else{
-   const chance=trees?(show('forest')&&!world.clearings?.[i]?ecology.density[i]:0):
-    type==='reed'?.15:type==='dune'?.046:type==='rock'?.035:.069
+  const original=world.forest[i]/260
+  const growth=trees&&!world.clearings?.[i]?ecology.density[i]:0
+  if(show('forest')&&roll<Math.max(original,growth)*ecology.cover[i]){
+   // Keep placement and size independent from the local species draw.
+   const kind=tools.wilds.treeKind(ecology,i,rng(seed^0xada7c351)())
+   const size=roll<original?.66+r()*.52:.69+r()*.47
+   details.push([u,v,size,habitat,seed,trees?z:'forest',kind])
+  }else if(!trees){
+   const chance=type==='reed'?.15:type==='dune'?.046:type==='rock'?.035:.069
    if(roll<chance)details.push([u,v,.69+r()*.47,habitat,seed,z])
   }
  }
  else if(show('forest')&&r()<world.forest[i]/260)details.push([u,v,.66+r()*.52,pine])
 }
-details.forEach(([x,y,s,fn,seed,z])=>{r=rng(seed^35712);fn(x,y,s,z)});
+const treeSymbols=new Map()
+details.forEach(([x,y,s,fn,seed,z,kind])=>{
+ r=rng(seed^35712);fn(x,y,s,z,kind)
+ if(kind){
+  if(!treeSymbols.has(z))treeSymbols.set(z,new Set())
+  treeSymbols.get(z).add(kind)
+ }
+});
 const curves=riverLines(world.rivers,world.land)
 for(let k of ['rivers','roads'])if(show(k))for(let [index,route] of world[k].entries()){
  let a=k==='rivers'?curves[index]:route.points;if(a.length<2)continue;if(k==='roads'&&route._woven&&a.length>4){
@@ -1426,10 +1434,17 @@ function heading(w,h,item){
   c.fillText(item.subtitle.trim(),0,21,w-42)
  }
 }
+function legendTrees(k){
+ const kinds=[...treeSymbols.get(k)].sort()
+ const size=kinds.length===1?.96:kinds.length===2?.82:.68
+ kinds.forEach((kind,i)=>habitat((i-(kinds.length-1)/2)*10,7,size,k,kind))
+}
 function legendIcon(k){
+ if(k==='forest'&&treeSymbols.has(k))return legendTrees(k)
  if(zones?.[k]){
   c.fillStyle=zones[k].color;c.fillRect(-14,-10,28,20)
   c.strokeStyle='#937747';c.lineWidth=.7;c.strokeRect(-14,-10,28,20)
+  if(treeSymbols.has(k))return legendTrees(k)
   const trees=['oak','palm','pine'].includes(zones[k].mark)
   habitat(0,trees?8:3,.96,k);return
  }
@@ -3202,6 +3217,31 @@ tools.wilds=(()=>{
   }
   return d
  }
+ // A high ridge cools nearby foothills, including flat ground at the
+ // edge of a mountain die. Never spread that influence across water.
+ function ridgeDistance(land,h){
+  const distance=new Uint8Array(N).fill(255),queue=new Uint32Array(N)
+  let end=0
+  for(let i=0;i<N;i++)if(land[i]&&h[i]>=.48){distance[i]=0;queue[end++]=i}
+  for(let j=0;j<end;j++){
+   const i=queue[j]
+   if(distance[i]>=22)continue
+   for(const k of [i-1,i+1,i-NX,i+NX])if(land[k]&&distance[k]===255&&Math.abs(k%NX-i%NX)<2){
+    distance[k]=distance[i]+1;queue[end++]=k
+   }
+  }
+  return distance
+ }
+ function ramp(low,high,v){
+  const t=clamp((v-low)/(high-low),0,1)
+  return t*t*(3-2*t)
+ }
+ // Symbol weights are stylized for the five regional climates. They do
+ // not consume the project RNG or modify the underlying woodland layer.
+ function treeKind(data,i,roll){
+  if(roll<data.palm[i])return 'palm'
+  return roll<data.palm[i]+data.conifer[i]?'pine':'oak'
+ }
  function model(w,o=w.wilds){
   const {land,miles}=w,h=hydro.terrain(land,w.height,w.sites),{id}=hydro.waterBodies(land)
   const water=freshwater(w,id),fog=new Float32Array(N),rain=new Float32Array(N)
@@ -3242,6 +3282,9 @@ tools.wilds=(()=>{
    rain[i]=air-.59+Math.min(.39,lift*1.9)*air+Math.max(-.2,rise*.64)
   }
   const cells=new Array(N),counts={},density=new Float32Array(N)
+  const conifer=new Float32Array(N),palm=new Float32Array(N),cover=new Float32Array(N)
+  const ridge=ridgeDistance(land,h),reach=clamp(18/Math.sqrt(span),10,22)
+  const grove=clamp(11/Math.sqrt(extent),7,23)
   const distance=clamp(3.5/span,1.25,8),patch=clamp(51/extent,22,145)
   const woods=w.forest.slice()
   for(const s of w.sites)if(s.type==='forest'){
@@ -3266,7 +3309,7 @@ tools.wilds=(()=>{
    const wetland=d<=distance*.68&&e<.37&&rough<.09&&wet>.59&&trees<.45
    const stand=trees>.31,high=e>.43
    let z
-   if(e>snow&&!stand)z='alpine'
+   if(e>=snow)z='alpine'
    else if(c===4)z=fresh>.54&&wet>.65&&e<.4?'oasis':stand?'drywood':wet<.59?'sand':wet<.84?'steppe':'scrub'
    else if(wetland)z=c===2?'bog':'marsh'
    else if(c===2)z=stand||wet>.53+(high?.22:0)?'taiga':'tundra'
@@ -3274,11 +3317,34 @@ tools.wilds=(()=>{
    else if(c===1)z=stand||wet>.8?'wood':wet<.34?'steppe':wet<.55?'scrub':'grass'
    else z=stand||wet>.69+(high?.09:0)?'wood':high||wet<.19?'heath':'grass'
    cells[i]=z;total++;counts[z]=(counts[z]||0)+1
-   // Leave open spaces between stands. Existing woods always retain their density.
+   // Use continuous transitions within each habitat. The first term
+   // tracks height, the second extends the transition down the foothills.
+   const foothill=1-ramp(0,reach,ridge[i])
+   const uphill=ramp(.25,snow-.055,.72*e+.28*relief[i])
+   const cool=uphill+(1-uphill)*.55*foothill
+   const damp=clamp(wet,0,1)-.5
+   const patchiness=noise(x/grove,y/grove,719)*(.17+.17*variety)
+   const shift=patchiness+latitude*.12
+   let pine
+   if(c===2)pine=.75+.22*cool+.11*damp-.18*fresh+.64*shift
+   else if(c===1)pine=.31+.52*cool-.30*damp-.15*fresh+shift
+   else if(c===3)pine=ramp(.46,.88,e)*(.58+shift-.12*damp)
+   else if(c===4)pine=ramp(.27,.76,e+.09*foothill)*(.68+shift)
+   else pine=.24+.65*cool+.14*damp-.18*fresh+shift
+   conifer[i]=clamp(pine,0,1)
+   if(c===3||z==='oasis'){
+    const lowland=1-ramp(.24,.43,e+.07*foothill)
+    const palms=z==='oasis'?.78:.28+.41*damp+.14*fresh
+    palm[i]=clamp(lowland*(palms+shift),0,1-conifer[i])
+   }
+   // Thin the illustrated canopy toward the local tree line. All painted
+   // forest values survive climate changes and switching Wilds off.
+   cover[i]=1-ramp(snow-.14,snow,e)
+   // Leave open spaces between stands.
    const canopy=({wood:.29,taiga:.42,seasonal:.32,jungle:.59,oasis:.4})[z]||0
    density[i]=canopy*clamp(.46+noise(x/12,y/12,53)*.74+.22*noise(x/5,y/5,34),.02,1)
   }
-  return {cells,counts,total,density}
+  return {cells,counts,total,density,conifer,palm,cover}
  }
  let draft=null,preview=null,chart=null,compare=false,timer,root=null
  const hint='Inspect land on the map to identify its habitat.'
@@ -3307,7 +3373,7 @@ tools.wilds=(()=>{
   root=el
   const o={...(draft||world.wilds||defaults)},land=world.land.some(Boolean)
   const disabled=land?'':'disabled'
-  el.innerHTML=`<p>Let wind and water shape the landscape. Existing woods stay in place.</p>
+  el.innerHTML=`<p>Tree mixes follow climate, moisture and elevation. Cooler slopes favor conifers.</p>
    <label for="wild-climate">Regional climate</label>
    <div class="wild-pick"><select id="wild-climate" ${disabled}>${climates.map((v,i)=>'<option value="'+i+'" '+(i===o.climate?'selected':'')+'>'+v+'</option>').join('')}</select>
    <button id="wild-roll" aria-label="Random climate" title="Try another climate" ${disabled}>${icon('dice')}</button></div>
@@ -3360,11 +3426,16 @@ tools.wilds=(()=>{
  }
  function inspect(p){
   if(!preview||compare||(!draft&&world.hide.wilds))return
-  const z=preview.cells[idx(p.x,p.y)]
-  setHint((draft?'Preview · ':'')+(z?zones[z].name+' · '+climates[(draft||world.wilds).climate]+' climate':hint))
+  const i=idx(p.x,p.y),z=preview.cells[i]
+  let mix=''
+  if(z&&!world.hide.forest&&preview.cover[i]&&!world.clearings?.[i]&&(world.forest[i]||preview.density[i])){
+   const pine=preview.conifer[i],palm=preview.palm[i]
+   mix=' · '+(pine>.66?'Conifer rich':palm>.55?'Palm rich':pine+palm<.28?'Broadleaf rich':'Mixed trees')
+  }
+  setHint((draft?'Preview · ':'')+(z?zones[z].name+' · '+climates[(draft||world.wilds).climate]+' climate'+mix:hint))
  }
  function draw(ctx){if(chart&&!compare)ctx.drawImage(chart,0,0,W,H)}
- return {panel,model,read,zones,draw,move:inspect,down:inspect,leave,reset,pending:()=>!!draft}
+ return {panel,model,treeKind,read,zones,draw,move:inspect,down:inspect,leave,reset,pending:()=>!!draft}
 })()
 
 ;
@@ -3906,7 +3977,7 @@ $('#layers').onclick=()=>{
  $('#arrange').onclick=()=>{dlg.close();choose('compose')};
  $('#done').onclick=()=>dlg.close()
 };
-function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>3 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>4 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>5 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>6 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>7 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–7 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
+function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>3 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>4 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>5 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Forests mix broadleaf trees, conifers and palms according to local climate and elevation. Trees thin near the alpine zone. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>6 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>7 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–7 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
 $('#help').onclick=guide;
 paperTexture();
 world=blank();

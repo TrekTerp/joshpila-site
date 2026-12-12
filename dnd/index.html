@@ -11,7 +11,7 @@
 <!--
   ============================================================
   SETUP NOTES
-  1. Links: the seven tool cards below use local /dnd/ routes (search "HREF").
+  1. Links: the eight tool cards below use local /dnd/ routes (search "HREF").
   2. Art: upload the  img/  folder next to this file (card art,
      hero panorama and the Dangerous Destinations theme kit).
      Any card image that's missing falls back to a drawn emblem.
@@ -145,6 +145,13 @@ footer a{color:#c9b487;text-decoration:none}
 footer .anchor{height:20px;width:auto;vertical-align:-4px;margin-right:10px;opacity:.85}
 footer a:hover{text-decoration:underline}
 
+@media (min-width:701px){
+  .screen .atelier{grid-column:1/-1;flex-direction:row}
+  .atelier .art{width:44%;border-bottom:0;border-right:1px solid var(--rule)}
+  .atelier .art img{object-fit:contain}
+  .atelier .body{justify-content:center}
+  .atelier .go{margin-top:6px}
+}
 @media (max-width:900px){
   .grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -336,6 +343,21 @@ footer a:hover{text-decoration:underline}
           <h3>The Trove</h3>
           <p>Roll troves the Angry GM way, with Dicey valuation and Fistfuls of Dice, on real dice or the tool&rsquo;s, and keep a ledger of what&rsquo;s been found and sold.</p>
           <span class="go">Open the Trove <span>&rarr;</span></span>
+        </div>
+      </a>
+
+      <a class="card atelier" href="/dnd/atelier/"><!-- HREF: Cartographer's Atelier -->
+        <div class="art">
+          <svg class="emblem" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M10 18 37 9 65 18 90 9V61L65 70 37 61 10 70ZM37 9V61M65 18V70M15 44 23 27 32 44M46 43 51 33 60 43"/>
+          </svg>
+          <img src="atelier/atlas.svg" alt="" loading="lazy" onerror="this.remove()">
+        </div>
+        <div class="body">
+          <span class="tag">Cartography</span>
+          <h3>Cartographer&rsquo;s Atelier</h3>
+          <p>Pour rice for a coastline, roll dice for ruins and towns, then trace the road your party will inevitably ignore.</p>
+          <span class="go">Draw a world <span>&rarr;</span></span>
         </div>
       </a>
     </div>

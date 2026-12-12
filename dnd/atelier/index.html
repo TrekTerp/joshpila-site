@@ -98,7 +98,7 @@ a{color:var(--gold)}[hidden]{display:none!important}
 .wild-dial button{position:absolute;transform:translate(-50%,-50%);font-size:12px;min-height:26px;width:28px;padding:1px;background:none;border:0}
 .wild-dial button:hover,.wild-dial button[aria-pressed=true]{background:#eac07e;color:#10212c}
 .wild-zone{margin:6px 0}
-.wild-zone i{width:20px;height:10px;border-radius:2px}
+.wild-zone canvas{position:static;width:32px;height:23px;border-radius:3px;border:1px solid #dbc99488}
 .wild-zone span{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
 #wild-apply{transition:none;background-color:#e2ba76}
 #wild-remove{margin-top:13px}
@@ -118,8 +118,21 @@ a{color:var(--gold)}[hidden]{display:none!important}
 }
 #resume{color:var(--gold);border-color:#b9985a88;background:#e4b7700f;margin:0 auto 10px;width:100%;overflow-wrap:anywhere}
 nav button{position:relative}
+#status{flex-wrap:wrap;row-gap:1px}
+#unsaved{color:var(--gold);text-align:center;width:100%;overflow-wrap:anywhere}
+aside{scrollbar-gutter:stable}
+.decor-item button{gap:3px;padding-inline:4px 1px;white-space:nowrap}
+.decor-item input{margin-right:4px}
+@media(max-width:860px){
+ #status:has(#unsaved:not([hidden])){display:flex;margin:0 0 8px}
+ #status svg,#saved{display:none}
+ #controls{padding-bottom:6px}
+}
+@media(max-width:540px) and (orientation:portrait){
+ footer{height:51px}#hint{-webkit-line-clamp:3}
+}
 @media(min-width:861px) and (max-height:765px){nav{gap:3px;padding-block:6px}nav button{min-height:52px;padding:5px 0;gap:3px}nav button svg{width:23px;height:23px}}
-@media(max-width:440px){nav{padding-inline:2px}nav button,#help{font-size:clamp(8px,2.48vw,11px)}}
+@media(max-width:440px){nav{padding-inline:2px}nav button,#help{font-size:clamp(10px,2.72vw,11px)}}
 nav button.pending:after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#f0c277;box-shadow:0 0 0 2px #192c35}
 .draft-list{margin:10px 0 17px;border-left:2px solid var(--gold);padding-left:12px}
 .draft-list p{color:var(--light);margin-bottom:5px}
@@ -317,7 +330,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <header><div class="title"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="19.5" stroke-dasharray="1 2"/><path d="M12 12L24 18 36 12 30 24 36 36 24 30 12 36 18 24Z"/><path d="M24 1L28 20 47 24 28 28 24 47 20 28 1 24 20 20Z" fill="#122430"/><path d="M24 1V24L20 20ZM47 24H24L28 20ZM24 47V24L28 28ZM1 24H24L20 28Z" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="#152530"/></svg><span>Cartographer’s Atelier</span></div>
 <div class="file"><button id="project" title="Project menu" aria-label="Project menu"><i data-icon="folder"></i><span id="name"></span><i data-icon="down"></i></button></div>
 <div class="actions"><button id="undo" title="Undo map edit (Ctrl Z)" aria-label="Undo map edit"><i data-icon="undo"></i></button><button id="redo" aria-label="Redo map edit" title="Redo map edit (Ctrl Shift Z)"><i data-icon="redo"></i></button><div class="vr"></div><button id="layers" title="Layers" aria-label="Layers"><i data-icon="layers"></i><span class="txt">Layers</span></button><button id="export" class="primary" title="Export" aria-label="Export"><i data-icon="export"></i><span class="ex">Export</span></button></div></header>
-<main><nav aria-label="Instruments"></nav><aside><div id="art"></div><h1></h1><button id="resume" hidden></button><div id="controls"></div><div id="status"><i data-icon="save"></i><span id="saved" role="status">Local project</span></div></aside>
+<main><nav aria-label="Instruments"></nav><aside><div id="art"></div><h1></h1><button id="resume" hidden></button><div id="controls"></div><div id="status"><i data-icon="save"></i><span id="saved" role="status">Local project</span><span id="unsaved" role="status" hidden></span></div></aside>
 <section id="workspace" aria-label="World map"><div id="stage"><div id="board"><canvas id="overlay" width="2400" height="1600" aria-label="Map editing surface"></canvas></div><div hidden role="status" id="toast"></div></div>
 <footer><i data-icon="mouse"></i><div id="hint"></div><div class="zoom"><button id="hand" title="Pan (hold Space)" aria-label="Pan"><i data-icon="hand"></i></button><div class="vr"></div><button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="percent" title="Reset zoom">100%</button><button id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="fit" title="Fit map" aria-label="Fit map"><i data-icon="fit"></i></button></div></footer></section></main>
 <dialog><button class="icon" id="close" aria-label="Close"><i data-icon="close"></i></button><div class="sheet"></div></dialog>
@@ -357,11 +370,29 @@ for(let i=0;i<N;i++){
 }
 tools.weave.populate({sites:12,rivers:13,roads:true});world.sites.forEach(s=>{if(s.name==='Mistton')s.name='Mistwell'});
 }
+// All terrain previews share the same two views and selected-state styling.
+function compareViews(){
+ return '<div class="seg" role="group" aria-label="Compare map"><button data-current>Current</button><button data-preview>Preview</button></div>'
+}
+function syncViews(el,current){
+ for(const [key,on] of [['current',!!current],['preview',!current]]){
+  const button=el.querySelector('[data-'+key+']')
+  button.classList.toggle('active',on)
+  button.setAttribute('aria-pressed',String(on))
+ }
+}
+function bindViews(el,select){
+ for(const key of ['current','preview'])el.querySelector('[data-'+key+']').onclick=()=>{select(key==='current');redraw()}
+}
 function toast(msg){let t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200)}
 function setHint(msg){$('#hint').textContent=msg}
 function checkpoint(){historyBack.push(structuredClone(world));if(historyBack.length>36)historyBack.shift();historyNext.length=0;update()}
 function update(){$('#undo').disabled=!historyBack.length;$('#redo').disabled=!historyNext.length;$('#name').textContent=world.name;$('#name').title=world.name}
-function changed(){dirty=true;redraw();update();clearTimeout(saveTimer);$('#saved').textContent='Saving…';saveTimer=setTimeout(save,380)}
+function changed({geography=true}={}){
+ // Coast can reuse the original shore through navigation and presentation edits.
+ // Any actual terrain, route or place edit invalidates its earlier survey.
+ if(geography&&!['coast','compose','wilds'].includes(active))tools.coast?.reset()
+ dirty=true;redraw();update();clearTimeout(saveTimer);$('#saved').textContent='Saving…';saveTimer=setTimeout(save,380)}
 const recentKey='atelier-v1',backupKey='atelier-previous';
 function savedMap(key){try{const src=localStorage.getItem(key);return src?decode(src):null}catch{return null}}
 function save(){
@@ -369,7 +400,7 @@ function save(){
  try{
   const src=localStorage.getItem(recentKey);
   if(src&&JSON.parse(src).mapId!==world.mapId)localStorage.setItem(backupKey,src);
-  localStorage.setItem(recentKey,serialize());$('#saved').textContent='Saved locally'
+  localStorage.setItem(recentKey,serialize());$('#saved').textContent='Applied map saved locally'
  }catch{$('#saved').textContent='Local save failed';toast('Local save failed. Use Export to save a project file.')}
 }
 // Store only the pre-Shape cells that differ from the displayed terrain.
@@ -423,7 +454,7 @@ function changeLayer({lock,hide,view},checked){
  if(lock)world.locks[lock]=checked
  if(hide)world.hide[hide]=!checked
  if(view)world[view]=checked
- changed()
+ changed({geography:false})
  refresh()
 }
 function resetDrafts(){Object.values(tools).forEach(t=>t.reset?.())}
@@ -1173,68 +1204,12 @@ function contourLines(w){
  }
  return {minor,major,count}
 }
-function renderMap(chart=world,target=plate,habitats=null){
-const ecology=habitats||(chart.wilds&&!chart.hide.wilds?tools.wilds.model(chart):null)
-const zones=tools.wilds?.zones
-const isTree=kind=>['oak','palm','pine','acacia'].includes(kind)
-
-const world=chart;
-let r=rng(581);const c=target.getContext('2d'),tau=Math.PI*2,show=k=>!world.hide[k],ink='#473b2a',sea='#326367';
+// The Wilds palette, map and printed legend share the same hand-drawn marks.
+function habitatBrushes(c,r){
+const tau=Math.PI*2,zones=tools.wilds?.zones
 const line=(pts,col,w=1,fill)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.closePath();c.fillStyle=fill;c.fill()}if(col){c.lineWidth=w;c.strokeStyle=col;c.stroke()}};
 const circle=(x,y,z,col,w=1,fill)=>{c.beginPath();c.arc(x,y,z,0,tau);if(fill){c.fillStyle=fill;c.fill()}if(col){c.strokeStyle=col;c.lineWidth=w;c.stroke()}};
-function label(x,y,str,font,col,halo=0,maxWidth=W){c.textAlign='center';c.font=font;if(halo){c.lineWidth=halo;c.strokeStyle='#f9edcacc';c.strokeText(str,x,y,maxWidth)}c.fillStyle=col;c.fillText(str,x,y,maxWidth)}
-c.setTransform(2,0,0,2,0,0);c.lineCap='round';c.lineJoin='round';
-const gradient=c.createRadialGradient(610,335,20,610,335,732);gradient.addColorStop(0,'#d1dfcc');gradient.addColorStop(.6,'#accbc0');gradient.addColorStop(1,'#85aea8');c.fillStyle=gradient;c.fillRect(0,0,W,H);
-for(let i=0;i<3000;i++){
- let x=r()*W,y=r()*H,d=r()*8+2;line([[x,y],[x+d*.4,y-.6],[x+d,y]],r()<.6?'#40686538':'#f1e8bb6b',r()+.3)
-}
-if(world.ornaments){
- const roseBox=furniture.bounds(world,'compass',[],c)
- for(let [x,y,z] of [[181,609,1],[647,378,1],...(world.furniture.compass.show?[[roseBox.x,roseBox.y,roseBox.z]]:[])]){
- for(let k=0;k<32;k++)line([[x,y],[x+1500*Math.sin(k*tau/32),y+1500*Math.cos(k*tau/32)]],k%4?'#30504b30':'#91593245',k%4?.65:1);
- circle(x,y,119*z,'#44564140',.8)}
-}
-const coast=outline(world.land);
 const stroke=(p,color,w)=>{c.strokeStyle=color;c.lineWidth=w;c.stroke(p)};
-for(let [w,col] of [[32,'#47757291'],[30,'#bcd5c5'],[22,'#305d5d99'],[20.4,'#cfdeca'],[14,'#457470'],[12,'#dfebcf'],[8,'#5a7868'],[6,'#f8eac4']])stroke(coast,col,w);
-const tile=canvas(NX,NY),tc=tile.getContext('2d'),pix=tc.createImageData(NX,NY);
-let details=[];
-for(let i=0;i<N;i++){
- if(!world.land[i])continue;
- let x=i%NX,y=i/NX|0,h=show('height')?world.height[i]:.2,f=show('forest')?world.forest[i]/255:0;
- let slope=show('height')?((world.height[i+1]||0)+(world.height[i+NX]||0)-(world.height[i-1]||0)-(world.height[i-NX]||0))*58:0;
- let b=12*noise(x/12,y/12,16)+6*noise(x/4,y/4,1)+slope,t=clamp((h-.22)*2,0,1);
- const base=[231+b-51*t-90*f,213+b-54*t-49*f,155+b-31*t-66*f,255]
- if(ecology){
-  const z=ecology.cells[i],mix=z==='alpine'?.79:.59
-  const rgb=zones[z].rgb
-  for(let j=0;j<3;j++)base[j]+=(rgb[j]+b-38*f-base[j])*mix
- }
- pix.data.set(base,4*i)
-}
-tc.putImageData(pix,0,0);c.drawImage(tile,0,0,W,H);
-const topo=world.topo?contourLines(world):null
-if(topo?.count){
- stroke(topo.minor,'#7547268c',.94)
- stroke(topo.major,'#64361fad',1.38)
-}
-stroke(coast,'#372e20',2.5);stroke(coast,'#826c43',.9);
-for(let j=0;j<4100;j++){let x=r()*W,y=r()*H,i=idx(x,y);let len=r()*4;if(world.land[i]){line([[x,y],[x+3+len,y-.7]],'#6f502b49',.7);if(j%4===0)line([[x+3,y+2],[x+8,y+1.9]],'#6f502b29',.8)}}
-function mountain(x,y,s){
- c.save();c.translate(x,y+4);c.scale(s,s);let a=r()*6-3,top=-28-r()*11;
- let right=[[a,top],[6,top*.68],[9,top*.6],[13,-12],[16,-10],[22,0]],left=[[-23,0],[-16,-10],[-13,-11],[-9,-20],[-7,-19],[a,top]];
- let g=c.createLinearGradient(0,top,0,0);g.addColorStop(0,'#fff6df');g.addColorStop(.63,'#e1c991');g.addColorStop(1,'#d3bb8300');
- line(left.concat(right),null,1,g);
- line([[a,top],[6,top*.68],[9,top*.6],[13,-12],[16,-10],[22,0],[7,-7],[9,-3],[0,-12],[2,-15]],null,0,'#65503f99');
- for(let j=0;j<10;j++){let t=(j+2)/13,u=a+(2-a)*t,v=top*(1-t);line([[u,v],[u+t*12,v+5]],'#493824bc',.83)}
- if(ecology?.cells[idx(x,y)]==='alpine'){
-  line([[a,top],[-9,-20],[-13,-12],[-6,-17],[-5,-13],[0,-18],[3,-13],[4,-17],[11,-14],[6,top*.68]],null,0,'#f9f6e5')
-  line([[a,top],[4,-17],[11,-14],[6,top*.68]],null,0,'#a6b9b9')
- }else line([[a,top],[-8,-19],[-3,-22],[-4,-17],[1,-22],[6,-18]],null,0,'#fbf6dc');
- line(left.concat(right),'#4d4131',1.45);line([[a,top],[0,-23],[2,-18],[-3,-9]],'#493824',1);
- for(let j=0;j<6;j++){let u=-4-r()*12;line([[u,-6-r()*(17+u)],[u-3,-3]],'#564834aa',.8)}
- c.restore()
-}
 function pine(x,y,s){
  c.save();c.translate(x,y);c.scale(s,s);
  line([[-6,1],[0,0],[6,2]],'#49361c88',1);
@@ -1302,6 +1277,68 @@ function habitat(x,y,s,k,kind=zones[k].mark){
   sprig(-3,0,.83,'#857036');sprig(4,1,.55,'#877d40')
   line([[-8,1],[-3,1]],'#927349',.8)
  }
+ c.restore()
+}
+return {line,circle,stroke,habitat,pine}
+}
+function renderMap(chart=world,target=plate,habitats=null){
+const ecology=habitats||(chart.wilds&&!chart.hide.wilds?tools.wilds.model(chart):null)
+const zones=tools.wilds?.zones
+const isTree=kind=>['oak','palm','pine','acacia'].includes(kind)
+
+const world=chart;
+let r=rng(581);const c=target.getContext('2d'),tau=Math.PI*2,show=k=>!world.hide[k],ink='#473b2a',sea='#326367';
+const {line,circle,stroke,habitat,pine}=habitatBrushes(c,()=>r())
+function label(x,y,str,font,col,halo=0,maxWidth=W){c.textAlign='center';c.font=font;if(halo){c.lineWidth=halo;c.strokeStyle='#f9edcacc';c.strokeText(str,x,y,maxWidth)}c.fillStyle=col;c.fillText(str,x,y,maxWidth)}
+c.setTransform(2,0,0,2,0,0);c.lineCap='round';c.lineJoin='round';
+const gradient=c.createRadialGradient(610,335,20,610,335,732);gradient.addColorStop(0,'#d1dfcc');gradient.addColorStop(.6,'#accbc0');gradient.addColorStop(1,'#85aea8');c.fillStyle=gradient;c.fillRect(0,0,W,H);
+for(let i=0;i<3000;i++){
+ let x=r()*W,y=r()*H,d=r()*8+2;line([[x,y],[x+d*.4,y-.6],[x+d,y]],r()<.6?'#40686538':'#f1e8bb6b',r()+.3)
+}
+if(world.ornaments){
+ const roseBox=furniture.bounds(world,'compass',[],c)
+ for(let [x,y,z] of [[181,609,1],[647,378,1],...(world.furniture.compass.show?[[roseBox.x,roseBox.y,roseBox.z]]:[])]){
+ for(let k=0;k<32;k++)line([[x,y],[x+1500*Math.sin(k*tau/32),y+1500*Math.cos(k*tau/32)]],k%4?'#30504b30':'#91593245',k%4?.65:1);
+ circle(x,y,119*z,'#44564140',.8)}
+}
+const coast=outline(world.land);
+for(let [w,col] of [[32,'#47757291'],[30,'#bcd5c5'],[22,'#305d5d99'],[20.4,'#cfdeca'],[14,'#457470'],[12,'#dfebcf'],[8,'#5a7868'],[6,'#f8eac4']])stroke(coast,col,w);
+const tile=canvas(NX,NY),tc=tile.getContext('2d'),pix=tc.createImageData(NX,NY);
+let details=[];
+for(let i=0;i<N;i++){
+ if(!world.land[i])continue;
+ let x=i%NX,y=i/NX|0,h=show('height')?world.height[i]:.2,f=show('forest')?world.forest[i]/255:0;
+ let slope=show('height')?((world.height[i+1]||0)+(world.height[i+NX]||0)-(world.height[i-1]||0)-(world.height[i-NX]||0))*58:0;
+ let b=12*noise(x/12,y/12,16)+6*noise(x/4,y/4,1)+slope,t=clamp((h-.22)*2,0,1);
+ const base=[231+b-51*t-90*f,213+b-54*t-49*f,155+b-31*t-66*f,255]
+ if(ecology){
+  const z=ecology.cells[i],mix=z==='alpine'?.79:.59
+  const rgb=zones[z].rgb
+  for(let j=0;j<3;j++)base[j]+=(rgb[j]+b-38*f-base[j])*mix
+ }
+ pix.data.set(base,4*i)
+}
+tc.putImageData(pix,0,0);c.drawImage(tile,0,0,W,H);
+const topo=world.topo?contourLines(world):null
+if(topo?.count){
+ stroke(topo.minor,'#7547268c',.94)
+ stroke(topo.major,'#64361fad',1.38)
+}
+stroke(coast,'#372e20',2.5);stroke(coast,'#826c43',.9);
+for(let j=0;j<4100;j++){let x=r()*W,y=r()*H,i=idx(x,y);let len=r()*4;if(world.land[i]){line([[x,y],[x+3+len,y-.7]],'#6f502b49',.7);if(j%4===0)line([[x+3,y+2],[x+8,y+1.9]],'#6f502b29',.8)}}
+function mountain(x,y,s){
+ c.save();c.translate(x,y+4);c.scale(s,s);let a=r()*6-3,top=-28-r()*11;
+ let right=[[a,top],[6,top*.68],[9,top*.6],[13,-12],[16,-10],[22,0]],left=[[-23,0],[-16,-10],[-13,-11],[-9,-20],[-7,-19],[a,top]];
+ let g=c.createLinearGradient(0,top,0,0);g.addColorStop(0,'#fff6df');g.addColorStop(.63,'#e1c991');g.addColorStop(1,'#d3bb8300');
+ line(left.concat(right),null,1,g);
+ line([[a,top],[6,top*.68],[9,top*.6],[13,-12],[16,-10],[22,0],[7,-7],[9,-3],[0,-12],[2,-15]],null,0,'#65503f99');
+ for(let j=0;j<10;j++){let t=(j+2)/13,u=a+(2-a)*t,v=top*(1-t);line([[u,v],[u+t*12,v+5]],'#493824bc',.83)}
+ if(ecology?.cells[idx(x,y)]==='alpine'){
+  line([[a,top],[-9,-20],[-13,-12],[-6,-17],[-5,-13],[0,-18],[3,-13],[4,-17],[11,-14],[6,top*.68]],null,0,'#f9f6e5')
+  line([[a,top],[4,-17],[11,-14],[6,top*.68]],null,0,'#a6b9b9')
+ }else line([[a,top],[-8,-19],[-3,-22],[-4,-17],[1,-22],[6,-18]],null,0,'#fbf6dc');
+ line(left.concat(right),'#4d4131',1.45);line([[a,top],[0,-23],[2,-18],[-3,-9]],'#493824',1);
+ for(let j=0;j<6;j++){let u=-4-r()*12;line([[u,-6-r()*(17+u)],[u-3,-3]],'#564834aa',.8)}
  c.restore()
 }
 for(let y=8;y<H;y+=8)for(let x=8;x<W;x+=9){
@@ -1510,7 +1547,7 @@ function legend(w,h,item,cols){
  items.forEach((k,i)=>{
   const x=-w/2+34+Math.floor(i/rows)*159,y=-h/2+51+i%rows*29
   c.save();c.translate(x,y);legendIcon(k);c.restore()
-  c.fillStyle=ink;c.textAlign='left';c.font='16px Georgia,serif'
+  c.fillStyle=ink;c.textAlign='left';c.font='18px Georgia,serif'
   c.fillText(item.labels[k].trim()||furniture.symbols[k],x+23,y+5,107)
  })
 }
@@ -1930,10 +1967,15 @@ tools.coast=(()=>{
   return out
  }
  let depth=52,detail=55,seed,source,base,draft,chart,compare=false,timer,root
- function reset(){
-  clearTimeout(timer);timer=null;source=base=draft=chart=null;compare=false
+ let different=false
+ const pending=()=>!!draft&&(different||timer!=null)
+ function leave(){
+  clearTimeout(timer);timer=null;draft=chart=null;compare=different=false
+  // A committed coast can be rerolled against the same baseline on return.
+  if(source&&source.land===world.land)source=base=null
   redraw()
  }
+ function reset(){leave();source=base=null}
  function show(){
   clearTimeout(timer);timer=null
   if(!source||world.locks.land)return
@@ -1947,9 +1989,9 @@ tools.coast=(()=>{
    const n=before[key]?Math.round(1000*(after[key]/before[key]-1))/10:0
    return (n>0?'+':'')+n+'%'
   }
-  const different=draft.land.some((v,i)=>v!==world.land[i])
+  different=draft.land.some((v,i)=>v!==world.land[i])
   root.querySelector('[data-summary]').textContent=different?
-   'Shore length '+delta('length')+' · Land area '+delta('area'):
+   'Shore\u00a0'+delta('length')+' · Land\u00a0area\u00a0'+delta('area'):
    'No change. Try more depth or a different roll.'
   root.querySelector('[data-apply]').disabled=!different||compare
   setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to keep this coast.')
@@ -1965,39 +2007,45 @@ tools.coast=(()=>{
   panel(root)
  }
  function commit(){
-  if(!draft||compare||timer||world.locks.land||!draft.land.some((v,i)=>v!==world.land[i]))return false
+  if(!draft||compare||timer||world.locks.land||!different)return false
   checkpoint()
   // Preserve project settings and other layers, including edits made in Layers.
   for(const key of ['land','height','forest','shapeBase','clearings'])if(draft[key])world[key]=draft[key]
-  draft=chart=null;compare=false
+  leave()
   changed();refresh()
   return true
  }
  function confirmExit(next){
   if(!draft)return false
   if(timer)show()
-  if(!draft.land.some((v,i)=>v!==world.land[i]))return false
+  if(!different)return false
   const destination=titles[next][0]
   sheet('Keep this coastline?',`<p>The coastline is still a preview. Choose which shore to use in ${destination}.</p>
-   ${compare?'<p class="note">Select Keep editing Coast and switch to Preview before applying.</p>':''}
-   <button class="primary" id="accept-shore"  ${compare?'disabled':''}>Apply and open ${destination}</button>
+   ${world.locks.land?'<p class="note">Your preview is paused. Unlock Coastline in Layers to apply it.</p>':compare?'<p class="note">Select Keep editing Coast and switch to Preview before applying.</p>':''}
+   <button class="primary" id="accept-shore" ${world.locks.land||compare?'disabled':''}>Apply and open ${destination}</button>
    <button id="stay-shore">Keep editing Coast</button>
    <button class="quiet" id="drop-shore">Discard preview and open ${destination}</button>`)
   $('#stay-shore').onclick=()=>dlg.close()
   $('#accept-shore').onclick=()=>{if(commit()){dlg.close();choose(next)}}
-  $('#drop-shore').onclick=()=>{reset();dlg.close();choose(next)}
+  $('#drop-shore').onclick=()=>{leave();dlg.close();choose(next)}
   return true
  }
  function panel(el){
   root=el
   const locked=world.locks.land,empty=!world.land.some(Boolean)
   if(locked||empty){
-   reset()
+   if(empty)reset()
+   // A lock is reversible. Hold the seed and settings, hide the draft canvas.
+   if(locked){clearTimeout(timer);timer=null;chart=null}
    const rice=tools.rice.pending()
-   const note=locked?'Unlock Coastline in Layers to reshape the shore.':rice?'Return to Rice and select Trace coastline first.':'Trace a coastline in Rice or draw land in Draw first.'
+   const note=locked?(draft?'Preview paused. Unlock Coastline in Layers to resume.':'Unlock Coastline in Layers to reshape the shore.'):rice?'Return to Rice and select Trace coastline first.':'Trace a coastline in Rice or draw land in Draw first.'
    el.innerHTML=`<p>Add bays, headlands and smaller coves to an existing coast.</p>
     <p class="stat">${note}</p><button class="primary">${locked?'Open Layers':'Back to Rice'}</button>`
    el.querySelector('button').onclick=()=>locked?$('#layers').click():choose('rice')
+   if(draft){
+    el.insertAdjacentHTML('beforeend','<button class="quiet" data-cancel>Discard preview</button>')
+    el.querySelector('[data-cancel]').onclick=()=>{leave();refresh()}
+   }
    setHint(note);return
   }
   // Rebuild protection if a lock changed while this panel was open.
@@ -2011,10 +2059,10 @@ tools.coast=(()=>{
    <label>Bay depth<output>${depth}%</output><input type="range" aria-label="Bay depth" min="1" max="100" value="${depth}"></label>
    <label>Fine detail<output>${detail}%</output><input type="range" aria-label="Fine detail" min="0" max="100" value="${detail}"></label>
    <p class="note">Lakes, places and routes stay put. Each reroll starts from the same shore.</p>
-   ${draft?`<hr><div class="seg"><button data-current>Current</button><button data-preview>Preview</button></div>
+   ${draft?`<hr>${compareViews()}
     <div class="stat" role="status" data-summary></div>
-    <div class="row"><button data-reroll>${icon('dice')} Reroll</button><button class="quiet" data-cancel>Discard</button></div>
-    <button class="primary" data-apply>Apply coast</button>`:
+    <button data-reroll>${icon('dice')} Reroll</button>
+    <div class="row"><button data-cancel>Discard</button><button class="primary" data-apply>Apply coast</button></div>`:
     `<button class="primary" data-start>${applied?'Try another coast':'Preview coast'}</button>`}`
   const q=s=>el.querySelector(s),presets=[[24,23],[52,55],[84,89]]
   function select(b,on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
@@ -2022,7 +2070,7 @@ tools.coast=(()=>{
    for(const b of el.querySelectorAll('[data-style]')){
     const [a,c]=presets[b.dataset.style];select(b,depth===a&&detail===c)
    }
-   if(draft){select(q('[data-current]'),compare);select(q('[data-preview]'),!compare)}
+   if(draft)syncViews(el,compare)
   }
   const inputs=el.querySelectorAll('input')
   function update(){
@@ -2044,23 +2092,18 @@ tools.coast=(()=>{
    setHint(applied?'Coast applied. Reroll to try another version of the original shoreline.':'Choose a preset or adjust the sliders and preview the coast.')
    return
   }
-  q('[data-current]').onclick=q('[data-preview]').onclick=e=>{
-   compare=e.currentTarget===q('[data-current]');sync()
-   q('[data-apply]').disabled=compare||!!timer||!draft.land.some((v,i)=>v!==world.land[i])
+  bindViews(el,current=>{
+   compare=current;sync()
+   q('[data-apply]').disabled=compare||!!timer||!different
    setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to keep this coast.')
-   redraw()
-  }
+  })
   q('[data-reroll]').onclick=()=>start(true)
-  q('[data-cancel]').onclick=()=>{
-   if(!applied)reset()
-   else{clearTimeout(timer);timer=null;draft=chart=null;compare=false}
-   refresh()
-  }
+  q('[data-cancel]').onclick=()=>{leave();refresh()}
   q('[data-apply]').onclick=()=>{if(commit())toast('Coast applied.')}
   show()
  }
  function draw(ctx){if(chart&&!compare)ctx.drawImage(chart,0,0,W,H)}
- return {panel,draw,reset,leave:reset,confirmExit,pending:()=>!!draft,roughen,terrain}
+ return {panel,draw,reset,leave,confirmExit,pending,roughen,terrain}
 })()
 
 ;
@@ -2282,7 +2325,9 @@ tools.dice = (() => {
     function update(){
       let size=bag.reduce((a,b)=>a+b,0), hasLand=world.land.some(Boolean);
       total.textContent=size+' / 36';go.disabled=!size||!hasLand;
-      note.textContent=!hasLand?'Create land before rolling dice.':roles.some((t,i)=>bag[i]&&locked(t))?'Locked features will be skipped.':'Preview and reposition the dice before applying.';
+      const noLand=tools.rice.pending()?'Return to Rice and select Trace coastline first.':'Create land in Rice or Draw first.'
+      setHint(!hasLand?noLand:!size?'Add dice to the bag before rolling.':'Assign features and roll the bag onto dry land.')
+      note.textContent=!hasLand?noLand:roles.some((t,i)=>bag[i]&&locked(t))?'Locked features will be skipped.':'Preview and reposition the dice before applying.';
       el.querySelectorAll('[data-k]').forEach(b=>{
         let i=+b.dataset.i;b.disabled=+b.dataset.k<0?!bag[i]:size>=36;
         b.parentElement.querySelector('span').textContent=bag[i];
@@ -2292,7 +2337,7 @@ tools.dice = (() => {
     el.querySelectorAll('select').forEach((s,i)=>s.onchange=()=>{roles[i]=s.value;s.previousElementSibling.style.background=tint[s.value];update()});
     el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{bag[+b.dataset.i]+=+b.dataset.k;update()});
     el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{if(+b.dataset.set){bag=[2,2,1,3,3,2];roles=defaults.slice()}else bag.fill(0);refresh()});
-    update();setHint('Assign features and roll the bag onto dry land.');
+    update();
   }
   function closest(p){
     let found=null,range=R*1.35;
@@ -2522,7 +2567,7 @@ tools.relief = (() => {
     const destination=titles[next][0]
     const blocked=world.locks.height||draft.original
     const detail=world.locks.height?'Unlock Elevation in Layers to apply the folds.':
-      draft.original?'Turn off Compare original to review and apply the folds.':
+      draft.original?'Switch to Preview to review and apply the folds.':
       replaceWater(draft)?'Applying also updates automatic rivers. Hand-drawn rivers stay in place.':'Existing rivers will stay in place.'
     sheet('Keep this terrain?',`<p>These folds are still a preview. Apply them so ${destination} uses the new elevations and contours.</p>
       <p class="note">${detail}</p>
@@ -2683,8 +2728,8 @@ tools.relief = (() => {
     el.innerHTML=`<p>Fold terrain around peaks and lakes. Open lakes always drain, even with no rainfall.</p>
       <button id="fold-roll" class="${d?'':'primary'}" ${hlock?'disabled':''}>${d?.fold?'Crumple again':'Crumple paper'}</button>
       ${d?`<p class="stat" id="fold-count"></p>
-      <div class="row"><button id="fold-cancel">Discard</button><button id="fold-apply" class="primary">Apply</button></div>
-      <label><input type="checkbox" id="fold-original" ${d.original?'checked':''}> Compare original</label>`:''}
+      ${compareViews()}<div class="row"><button id="fold-cancel">Discard</button><button id="fold-apply" class="primary">Apply</button></div>
+`:''}
       <label><input type="checkbox" id="fold-topo" ${world.topo?'checked':''}> Topo lines</label>
       ${d?.fold?(rlock?'':'<p class="note">Rivers already follow these folds. Adjust rainfall below to change them.</p>'):
         `<button id="fold-trace" ${rlock?'disabled':''}>Trace rivers on current terrain</button>`}
@@ -2700,7 +2745,7 @@ tools.relief = (() => {
     const status=()=>{
       if(!draft)return
       const count=world.locks.rivers?0:draft.paths.length
-      q('original').checked=!!draft.original
+      syncViews(el,draft.original)
       q('count').textContent='Preview  ·  '+count+' watercourse'+(count===1?'':'s')+(draft.lakes.length>1?' · '+(draft.lakes.length-1)+(draft.lakes.length===2?' lake':' lakes'):'')
       q('impact').textContent=replaceWater(draft)?'Apply replaces automatic rivers and keeps hand-drawn ones.':draft.fold?'Existing rivers will stay.':rain===100?'This terrain lacks enough inland area for streams.':'Increase rainfall for more streams.'
       syncLake()
@@ -2719,7 +2764,7 @@ tools.relief = (() => {
     q('topo').onchange=e=>{
       checkpoint();world.topo=e.target.checked
       if(draft)draft.chart=null
-      changed()
+      changed({geography:false})
     }
     q('roll').onclick=()=>{generate(true,true);refresh()}
     if(q('trace'))q('trace').onclick=()=>{generate(false);refresh()}
@@ -2738,7 +2783,10 @@ tools.relief = (() => {
     }
     if(d){
       status()
-      q('original').onchange=e=>{draft.original=e.target.checked;status();redraw()}
+      bindViews(el,current=>{
+       draft.original=current;status()
+       setHint(current?'Showing the current map. Switch to Preview to apply.':'Select land to inspect a watershed or a lake to set its drainage.')
+      })
       q('cancel').onclick=()=>{reset();refresh()}
       q('apply').onclick=commit
       if(selected)inspect(d.lakes[selected].anchor)
@@ -3636,24 +3684,33 @@ tools.wilds=(()=>{
  }
  let draft=null,preview=null,chart=null,compare=false,timer,root=null
  const hint='Inspect land on the map to identify its habitat.'
- function leave(){clearTimeout(timer);preview=chart=root=null;compare=false}
+ function leave(){clearTimeout(timer);timer=null;preview=chart=root=null;compare=false}
  function reset(){leave();draft=null}
  function palette(data){
   const el=root.querySelector('#wild-key')
   if(!data?.total){el.innerHTML='';return}
   const rows=Object.entries(data.counts).sort((a,b)=>b[1]-a[1])
   el.innerHTML='<h3>'+ (draft?'Preview':'Applied')+' · '+world.miles.toLocaleString()+' mi wide</h3>'+
-    rows.map(([z,n])=>'<div class="wild-zone"><i style="background:'+zones[z].color+'"></i>'+zones[z].name+'<span>'+(n/data.total<.005?'&lt;1':Math.round(n/data.total*100))+'%</span></div>').join('')
+    rows.map(([z,n])=>'<div class="wild-zone"><canvas aria-hidden="true" width="64" height="46" data-zone="'+z+'" style="background:'+zones[z].color+'"></canvas>'+zones[z].name+'<span>'+(n/data.total<.005?'&lt;1':Math.round(n/data.total*100))+'%</span></div>').join('')
+  for(const tile of el.querySelectorAll('[data-zone]')){
+   const k=tile.dataset.zone,c=tile.getContext('2d')
+   c.scale(2,2);c.lineJoin=c.lineCap='round'
+   const bottom=['oak','pine','palm','acacia'].includes(zones[k].mark)?19:15
+   habitatBrushes(c,rng(23)).habitat(16,bottom,1,k)
+  }
  }
  function show(){
   if(!draft||!root)return
+  clearTimeout(timer);timer=null
   preview=model(world,draft)
   chart??=canvas(2400,1600)
   renderMap({...world,wilds:draft,hide:{...world.hide,wilds:false}},chart,preview)
-  palette(preview);redraw()
+  palette(preview)
+  root.querySelector('#wild-apply').disabled=compare||!preview.total
+  redraw()
  }
  function apply(){
-  if(!draft||compare||!world.land.some(Boolean))return
+  if(!draft||timer!=null||compare||!world.land.some(Boolean))return
   checkpoint();world.wilds=draft;world.hide.wilds=false
   reset();changed();refresh();toast('Wilds applied. Edit woodland in Draw.')
  }
@@ -3673,8 +3730,8 @@ tools.wilds=(()=>{
    ${[['wet','Wetness'],['diversity','Diversity']].map(([k,label])=>'<label>'+label+'<output id="wild-'+k+'-value">'+o[k]+'%</output><input type="range" aria-label="'+label+'" id="wild-'+k+'" value="'+o[k]+'" '+disabled+'></label>').join('')}
    ${land?'':'<p class="note">Create land in Rice or Draw first.</p>'}
    <button id="wild-preview" class="primary" ${disabled}>Preview Wilds</button>
-   <div id="wild-actions"><div class="row"><button id="wild-discard">Discard</button><button class="primary" id="wild-apply">Apply</button></div>
-   <label><input type="checkbox" id="wild-compare">Compare original</label></div>
+   <div id="wild-actions">${compareViews()}<div class="row"><button id="wild-discard">Discard</button><button class="primary" id="wild-apply">Apply</button></div>
+   </div>
    <div id="wild-key" aria-live="polite"></div>
    ${world.wilds?'<button id="wild-remove">Remove Wilds</button>':''}
    <p class="note">Wilds follows terrain edits. Use Draw to add trees, clear a glade or name a region.</p>`
@@ -3684,13 +3741,13 @@ tools.wilds=(()=>{
    q('from').textContent=['North','Northeast','East','Southeast','South','Southwest','West','Northwest'][o.wind]
    q('needle').setAttribute('transform','rotate('+45*o.wind+' 50 50)')
    q('preview').hidden=!!draft;q('actions').hidden=!draft
-   q('compare').checked=compare;q('apply').disabled=compare||!land
+   syncViews(el,compare);q('apply').disabled=compare||!land||timer!=null
    if(q('remove'))q('remove').hidden=!!draft
-   setHint(!land?'Create land with Rice or Draw first.':draft?'Preview · Apply to include Wilds in saves and exports.':world.wilds?hint:'Choose a climate or preview the current settings.')
+   setHint(!land?'Create land with Rice or Draw first.':compare?'Showing the current map. Switch to Preview to apply.':draft?'Preview · Apply to include Wilds in saves and exports.':world.wilds?hint:'Choose a climate or preview the current settings.')
   }
   function schedule(delay=0){
-   clearTimeout(timer);draft={...o};compare=false;sync()
-   timer=setTimeout(show,delay)
+   clearTimeout(timer);draft={...o};compare=false
+   timer=setTimeout(show,delay);sync()
   }
   q('climate').onchange=e=>{o.climate=+e.target.value;schedule()}
   q('roll').onclick=()=>{
@@ -3701,7 +3758,7 @@ tools.wilds=(()=>{
   for(const k of ['wet','diversity'])q(k).oninput=e=>{o[k]=+e.target.value;q(k+'-value').textContent=o[k]+'%';schedule(85)}
   q('preview').onclick=()=>schedule()
   q('apply').onclick=apply
-  q('compare').onchange=e=>{compare=e.target.checked;sync();redraw()}
+  bindViews(el,current=>{compare=current;sync()})
   q('discard').onclick=()=>{reset();refresh()}
   if(q('remove'))q('remove').onclick=()=>{checkpoint();delete world.wilds;reset();changed();refresh()}
   sync()
@@ -3820,7 +3877,7 @@ tools.compose=(()=>{
    '<label><input id="dec-cols" type="checkbox" '+(item.columns===2?'checked':'')+'>Two columns</label>'+
    '<p class="note">Fit to coast finds space near an edge and adjusts the size. Drag to pin the legend. Edit visible symbols below.</p><div id="key-names"></div>'
   el.innerHTML='<p>Drag an item to move it. Pull either corner handle to resize.</p>'+
-   '<div class="decor-list">'+Object.entries(parts).map(([k,name])=>'<div class="decor-item '+(k===selected?'chosen':'')+'"><button data-part="'+k+'" aria-pressed="'+(selected===k)+'">'+icon('part'+k)+name+'</button><input type="checkbox" aria-label="Show '+name+'" data-visible="'+k+'" '+(f[k].show?'checked':'')+'></div>').join('')+'</div>'+
+   '<div class="decor-list">'+Object.entries(parts).map(([k,name])=>'<div class="decor-item '+(k===selected?'chosen':'')+'"><button data-part="'+k+'" aria-pressed="'+(selected===k)+'">'+icon('part'+k)+(k==='scale'?'Scale':name)+'</button><input type="checkbox" aria-label="Show '+name+'" data-visible="'+k+'" '+(f[k].show?'checked':'')+'></div>').join('')+'</div>'+
    '<p class="stat" role="status" id="dec-warning" hidden></p><hr><h3>'+parts[selected]+'</h3>'+
    (item.show?'<label>'+(selected==='scale'?'Bar distance':'Size')+' <output id="dec-read"></output><input id="dec-size" type="range" aria-label="'+parts[selected]+' size" min="'+min+'" max="'+max+'" value="'+item.size+'"></label>'+
     (selected==='scale'?'<div class="stat" id="bar-span"></div><p class="note">The bar snaps to round distances. Set map width in the project menu.</p>':'')+
@@ -4160,6 +4217,9 @@ const toolButtons=[...nav.querySelectorAll('[data-k]')]
 const drafts=()=>Object.keys(titles).filter(k=>tools[k].pending?.())
 function showDrafts(){
  const pending=drafts()
+ const note=$('#unsaved')
+ const text=pending.length?'Unsaved changes · '+pending.map(k=>titles[k][0]).join(', '):''
+ if(note.textContent!==text){note.textContent=text;note.hidden=!text}
  for(const b of toolButtons){
   const on=pending.includes(b.dataset.k)
   if(on===b.classList.contains('pending'))continue
@@ -4256,7 +4316,7 @@ $('#project').onclick=()=>{
  sheet('Map project',draftList('Opening another map clears unapplied changes in')+resume+'<label>Map name<input type="text" id="rename" maxlength="60" value="'+esc(world.name)+'"></label><label>Map width in miles<input id="miles" type="number" min="12" max="12000" value="'+world.miles+'"></label><button class="primary" id="confirm">Update project</button><hr><button id="json">Save project file</button><button id="open">Open project file</button><button id="blank">New blank map</button><button id="demo">Open example map</button><p class="note">The editor opens blank. This browser keeps the last two edited maps. Save project files for permanent copies. Opening a map clears any uncommitted previews. Undo restores your previous map.</p><p id="links"></p>');
  if(location.pathname.startsWith('/dnd/'))$('#links').innerHTML='<a href="/dnd/">Back to D&amp;D tools</a>';
  /*PRIVATE_LINKS*/
- $('#confirm').onclick=()=>{if(!$('#miles').reportValidity())return;checkpoint();world.name=$('#rename').value.trim()||'Untitled realm';if(world.furniture.title.auto)world.furniture.title.show=world.name!=='Untitled realm';world.miles=clamp(+$('#miles').value||600,12,12000);changed();if(active==='wilds'||active==='compose'||active==='coast')refresh();dlg.close()};
+ $('#confirm').onclick=()=>{if(!$('#miles').reportValidity())return;checkpoint();world.name=$('#rename').value.trim()||'Untitled realm';if(world.furniture.title.auto)world.furniture.title.show=world.name!=='Untitled realm';world.miles=clamp(+$('#miles').value||600,12,12000);changed({geography:false});if(active==='wilds'||active==='compose'||active==='coast')refresh();dlg.close()};
  $('#rename').onkeydown=e=>{if(e.key==='Enter')$('#confirm').click()};
  dlg.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>replaceMap(()=>world=recent[+b.dataset.resume]));
  $('#blank').onclick=()=>replaceMap(()=>world=blank());

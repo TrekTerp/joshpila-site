@@ -1742,7 +1742,7 @@ tools.rice = (() => {
     }
     if(prior)world.closedLakes=replace?[]:hydro.remapClosed(prior,world.land,world.closedLakes);
     if(replace)for(const key of ['roads','rivers','sites'])if(!world.locks[key])world[key]=[];
-    reset();changed();refresh();toast('Coastline traced. Refine it in Coast or go straight to Dice.');
+    reset();changed();refresh();toast('Coastline traced.');
   }
   let sprites;
   function makeSprites(){
@@ -1952,7 +1952,7 @@ tools.coast=(()=>{
    'Shore length '+delta('length')+' · Land area '+delta('area'):
    'No change. Try more depth or a different roll.'
   root.querySelector('[data-apply]').disabled=!different||compare
-  setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to use this coast in Dice and other tools.')
+  setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to keep this coast.')
   redraw()
  }
  function start(reroll){
@@ -2005,7 +2005,7 @@ tools.coast=(()=>{
    source={...world,locks:{...world.locks}};base=survey(source)
   }
   const applied=source&&source.land!==world.land
-  el.innerHTML=`<p>${draft?'Compare your coast with the preview. Adjust bay depth and the size of smaller coves.':'Optional. Break up smooth shores with bays and headlands, or go straight to Dice.'}</p>
+  el.innerHTML=`<p>${draft?'Compare your coast with the preview. Adjust bay depth and the size of smaller coves.':'Break up smooth shores with bays, headlands and smaller coves.'}</p>
    ${tools.rice.pending()?'<p class="note">Untraced rice is excluded. Return to Rice to trace it first.</p>':''}
    <div class="seg">${['Gentle','Rugged','Wild'].map((v,i)=>'<button data-style="'+i+'">'+v+'</button>').join('')}</div>
    <label>Bay depth<output>${depth}%</output><input type="range" aria-label="Bay depth" min="1" max="100" value="${depth}"></label>
@@ -2015,8 +2015,7 @@ tools.coast=(()=>{
     <div class="stat" role="status" data-summary></div>
     <div class="row"><button data-reroll>${icon('dice')} Reroll</button><button class="quiet" data-cancel>Discard</button></div>
     <button class="primary" data-apply>Apply coast</button>`:
-    `<button class="primary" data-start>${applied?'Try another coast':'Preview coast'}</button>
-    <button class="quiet" data-skip>${applied?'Continue to Dice':'Skip to Dice'}</button>`}`
+    `<button class="primary" data-start>${applied?'Try another coast':'Preview coast'}</button>`}`
   const q=s=>el.querySelector(s),presets=[[24,23],[52,55],[84,89]]
   function select(b,on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
   function sync(){
@@ -2042,8 +2041,7 @@ tools.coast=(()=>{
   sync()
   if(!draft){
    q('[data-start]').onclick=()=>start(applied)
-   q('[data-skip]').onclick=()=>choose('dice')
-   setHint(applied?'Coast applied. Continue to Dice or try a different shoreline.':'Preview a fractal coast or skip to Dice to keep this shoreline.')
+   setHint(applied?'Coast applied. Reroll to try another version of the original shoreline.':'Choose a preset or adjust the sliders and preview the coast.')
    return
   }
   q('[data-current]').onclick=q('[data-preview]').onclick=e=>{
@@ -2058,7 +2056,7 @@ tools.coast=(()=>{
    else{clearTimeout(timer);timer=null;draft=chart=null;compare=false}
    refresh()
   }
-  q('[data-apply]').onclick=()=>{if(commit())toast('Coast applied. Dice will use the new shoreline.')}
+  q('[data-apply]').onclick=()=>{if(commit())toast('Coast applied.')}
   show()
  }
  function draw(ctx){if(chart&&!compare)ctx.drawImage(chart,0,0,W,H)}
@@ -4278,7 +4276,7 @@ $('#layers').onclick=()=>{
  $('#arrange').onclick=()=>{dlg.close();choose('compose')};
  $('#done').onclick=()=>dlg.close()
 };
-function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Coast.</b> Optional. Preview a fractal shoreline. Bay depth controls how far the shore moves. Fine detail breaks long curves into smaller coves. Compare against Current, reroll or apply before rolling dice. Lakes and existing routes are protected.</p><p><b>3 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>4 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>5 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>6 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Forests mix broadleaf trees, conifers and palms according to local climate and elevation. Trees thin near the alpine zone. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>7 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>8 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–8 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
+function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Coast.</b> Optional. Preview a fractal shoreline. Bay depth controls how far the shore moves. Fine detail breaks long curves into smaller coves. Compare against Current, reroll or apply to keep the new shoreline. Lakes and existing routes are protected.</p><p><b>3 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>4 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>5 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>6 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Forests mix broadleaf trees, conifers and palms according to local climate and elevation. Trees thin near the alpine zone. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>7 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>8 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–8 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
 $('#help').onclick=guide;
 paperTexture();
 world=blank();

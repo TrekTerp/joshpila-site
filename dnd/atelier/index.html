@@ -2212,7 +2212,30 @@ tools.relief = (() => {
       world.rivers=[...manual(),...d.paths]
     }
     reset(); changed(); refresh()
-    toast(replace?'Drainage applied to the map.':'Relief applied. Existing rivers kept.')
+    toast(d.fold?(replace?'Relief and drainage applied.':'Relief applied. Existing rivers kept.'):'Drainage applied to the map.')
+    return true
+  }
+
+  // The folded surface is only on the preview canvas. Resolve it before
+  // switching tools so the next generator sees the same terrain as the user.
+  function confirmExit(next){
+    if(!draft?.fold)return false
+    const destination=titles[next][0]
+    const blocked=world.locks.height||draft.original
+    const detail=world.locks.height?'Unlock Elevation in Layers to apply the folds.':
+      draft.original?'Turn off Compare original to review and apply the folds.':
+      replaceWater(draft)?'Applying also updates automatic rivers. Hand-drawn rivers stay in place.':'Existing rivers will stay in place.'
+    sheet('Keep this terrain?',`<p>These folds are still a preview. Apply them so ${destination} uses the new elevations and contours.</p>
+      <p class="note">${detail}</p>
+      <button id="keep-fold" class="primary" ${blocked?'disabled':''}>Apply and open ${destination}</button>
+      <button id="stay-fold">Keep editing Relief</button>
+      <button id="drop-fold" class="quiet">Discard folds and open ${destination}</button>`)
+    $('#stay-fold').onclick=()=>dlg.close()
+    $('#keep-fold').onclick=()=>{
+      if(!blocked&&commit()){dlg.close();choose(next)}
+    }
+    $('#drop-fold').onclick=()=>{reset();dlg.close();choose(next)}
+    return true
   }
   function reset(){draft=null;pin=-1;selected=0;dragging=false;redraw()}
   const area=n=>(n*(world.miles/NX)**2).toLocaleString(undefined,{maximumFractionDigits:1})+' mi²'
@@ -2360,8 +2383,12 @@ tools.relief = (() => {
     const slider=(id,label,value,min,max,unit)=>`<label for="fold-${id}">${label}<output>${value}${unit}</output></label><input id="fold-${id}" type="range" min="${min}" max="${max}" value="${value}">`
     el.innerHTML=`<p>Fold terrain around peaks and lakes. Open lakes always drain, even with no rainfall.</p>
       <button id="fold-roll" class="${d?'':'primary'}" ${hlock?'disabled':''}>${d?.fold?'Crumple again':'Crumple paper'}</button>
+      ${d?`<p class="stat" id="fold-count"></p>
+      <div class="row"><button id="fold-cancel">Discard</button><button id="fold-apply" class="primary">Apply</button></div>
+      <label><input type="checkbox" id="fold-original" ${d.original?'checked':''}> Compare original</label>`:''}
       <label><input type="checkbox" id="fold-topo" ${world.topo?'checked':''}> Topo lines</label>
-      <button id="fold-trace" ${rlock?'disabled':''}>Trace rivers on current terrain</button>
+      ${d?.fold?(rlock?'':'<p class="note">Rivers already follow these folds. Adjust rainfall below to change them.</p>'):
+        `<button id="fold-trace" ${rlock?'disabled':''}>Trace rivers on current terrain</button>`}
       ${lakes.length?`<label for="fold-lake">Lake drainage</label>
       <select id="fold-lake"><option value="0">Pick here or click a lake</option>${lakes.map(a=>`<option value="${a.key}">Lake ${a.key} · ${area(a.area)}${a.closed?' · Closed':''}</option>`).join('')}</select>
       <div id="fold-basin" hidden><label><input id="fold-closed" type="checkbox">Closed basin</label><p class="note" id="fold-area"></p></div>`:''}
@@ -2369,10 +2396,7 @@ tools.relief = (() => {
       ${!hlock&&(!d||d.fold)?slider('size','Fold spacing',size,12,64,'')+slider('height','Fold strength',strength,10,100,'%'):''}
       ${rlock?'':slider('rain','Rainfall',rain,0,100,'%')}
       ${hlock||rlock?`<p class="note">${hlock?'Elevation locked. ':''}${rlock?'Rivers locked.':''}</p>`:''}
-      ${d?`<p class="stat" id="fold-count"></p>
-      <label><input type="checkbox" id="fold-original" ${d.original?'checked':''}> Compare original</label>
-      <p class="note" id="fold-impact"></p>
-      <div class="row"><button id="fold-cancel">Discard</button><button id="fold-apply" class="primary">Apply</button></div>`:''}`
+      ${d?'<p class="note" id="fold-impact"></p>':''}`
     const q=id=>el.querySelector('#fold-'+id)
     const status=()=>{
       if(!draft)return
@@ -2399,7 +2423,7 @@ tools.relief = (() => {
       changed()
     }
     q('roll').onclick=()=>{generate(true,true);refresh()}
-    q('trace').onclick=()=>{generate(false);refresh()}
+    if(q('trace'))q('trace').onclick=()=>{generate(false);refresh()}
     for(const key of ['rain','size','height'])if(q(key))q(key).oninput=e=>{
       const v=+e.target.value
       e.target.previousElementSibling.querySelector('output').textContent=v+(key==='size'?'':'%')
@@ -2422,7 +2446,7 @@ tools.relief = (() => {
       else setHint('Select land to inspect a watershed or a lake to set its drainage.')
     }else setHint('Preview folds or drainage, then apply to the map.')
   }
-  return {panel,down,move,up,draw,reset,leave,pending:()=>!!draft}
+  return {panel,down,move,up,draw,reset,leave,confirmExit,pending:()=>!!draft}
 })();
 
 ;
@@ -3756,6 +3780,7 @@ board.prepend(plate);
 let pointer=null,hand=false,space=false;
 function choose(k){
  if(pointer)return;
+ if(k!==active&&active==='relief'&&tools.relief.confirmExit(k))return
  tools[active]?.leave?.();active=k;
  nav.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('active',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k)});
  $('#art').innerHTML=art[k];$('h1').textContent=titles[k][1];pan(false);refresh();$('aside').scrollTop=0;
@@ -3881,7 +3906,7 @@ $('#layers').onclick=()=>{
  $('#arrange').onclick=()=>{dlg.close();choose('compose')};
  $('#done').onclick=()=>dlg.close()
 };
-function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>3 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply saves your choices. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>4 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>5 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>6 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>7 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–7 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
+function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>3 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>4 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>5 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>6 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>7 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–7 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
 $('#help').onclick=guide;
 paperTexture();
 world=blank();

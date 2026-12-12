@@ -118,6 +118,8 @@ a{color:var(--gold)}[hidden]{display:none!important}
 }
 #resume{color:var(--gold);border-color:#b9985a88;background:#e4b7700f;margin:0 auto 10px;width:100%;overflow-wrap:anywhere}
 nav button{position:relative}
+@media(min-width:861px) and (max-height:765px){nav{gap:3px;padding-block:6px}nav button{min-height:52px;padding:5px 0;gap:3px}nav button svg{width:23px;height:23px}}
+@media(max-width:440px){nav{padding-inline:2px}nav button,#help{font-size:clamp(8px,2.48vw,11px)}}
 nav button.pending:after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#f0c277;box-shadow:0 0 0 2px #192c35}
 .draft-list{margin:10px 0 17px;border-left:2px solid var(--gold);padding-left:12px}
 .draft-list p{color:var(--light);margin-bottom:5px}
@@ -1097,8 +1099,8 @@ function paperTexture(){
  img.data.set([b<0?52:255,b<0?32:249,b<0?16:217,Math.abs(b)*1.9],a)}
  c.putImageData(img,0,0);
 }
-function outline(){
-const p=new Path2D(),lookup=[[ ],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[2,0],[0,1,2,3],[2,1],[1,3],[1,0],[0,3],[]],u=[2,4,2,0],v=[0,2,4,2],land=world.land;
+function outline(land=world.land){
+const p=new Path2D(),lookup=[[ ],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[2,0],[0,1,2,3],[2,1],[1,3],[1,0],[0,3],[]],u=[2,4,2,0],v=[0,2,4,2];
 for(let i=0;i<N-NX;i++){
  if(i%NX===NX-1)continue;
  const n=land[i]+2*land[i+1]+4*land[i+1+NX]+8*land[i+NX];
@@ -1192,7 +1194,7 @@ if(world.ornaments){
  for(let k=0;k<32;k++)line([[x,y],[x+1500*Math.sin(k*tau/32),y+1500*Math.cos(k*tau/32)]],k%4?'#30504b30':'#91593245',k%4?.65:1);
  circle(x,y,119*z,'#44564140',.8)}
 }
-const coast=outline();
+const coast=outline(world.land);
 const stroke=(p,color,w)=>{c.strokeStyle=color;c.lineWidth=w;c.stroke(p)};
 for(let [w,col] of [[32,'#47757291'],[30,'#bcd5c5'],[22,'#305d5d99'],[20.4,'#cfdeca'],[14,'#457470'],[12,'#dfebcf'],[8,'#5a7868'],[6,'#f8eac4']])stroke(coast,col,w);
 const tile=canvas(NX,NY),tc=tile.getContext('2d'),pix=tc.createImageData(NX,NY);
@@ -1740,7 +1742,7 @@ tools.rice = (() => {
     }
     if(prior)world.closedLakes=replace?[]:hydro.remapClosed(prior,world.land,world.closedLakes);
     if(replace)for(const key of ['roads','rivers','sites'])if(!world.locks[key])world[key]=[];
-    reset();changed();refresh();toast('Coastline traced. Add relief or scatter dice.');
+    reset();changed();refresh();toast('Coastline traced. Refine it in Coast or go straight to Dice.');
   }
   let sprites;
   function makeSprites(){
@@ -1800,6 +1802,268 @@ tools.rice = (() => {
   }
   return {panel,down,move,up,draw,hoverLeave,leave,reset,stage,pending:()=>grains.length>0};
 })();
+
+;
+// Fractal displacement of the ocean boundary on the atlas's native terrain grid.
+tools.coast=(()=>{
+ const sides=[-NX,1,NX,-1],ring=[-NX,1-NX,1,NX+1,NX,NX-1,-1,-NX-1]
+ const interior=i=>i>=NX&&i<N-NX&&i%NX!==0&&i%NX!==NX-1
+ // A single land arc and a single water arc around a changed cell keep both
+ // shores four-connected. Don't sever a neck, fill a strait or spawn a pond.
+ function movable(land,i){
+  const count=land[i-1]+land[i+1]+land[i-NX]+land[i+NX]
+  if(!count||count===4)return false
+  let turns=0,last=land[i+ring[7]]
+  for(const step of ring){
+   const v=land[i+step]
+   if(v!==last&&++turns>2)return false
+   last=v
+  }
+  return true
+ }
+ // Match the half-cell diagonals in map.js. Fill lake cells for this
+ // measurement only so their perimeters never dilute the ocean comparison.
+ function measure(land,id){
+  let length=0,area=0
+  for(let i=0;i<N;i++){
+   area+=land[i]
+   if(i>=N-NX||i%NX===NX-1)continue
+   const a=land[i]||+(id[i]>0),b=land[i+1]||+(id[i+1]>0)
+   const c=land[i+NX]||+(id[i+NX]>0),d=land[i+NX+1]||+(id[i+NX+1]>0)
+   const n=a+b+c+d
+   if(n===1||n===3)length+=Math.SQRT1_2
+   else if(n===2)length+=a===d?Math.SQRT2:1
+  }
+  return {length,area}
+ }
+ function survey(w){
+  const {id}=hydro.waterBodies(w.land),fixed=new Uint8Array(N)
+  // Protect established features including the water just beyond river mouths.
+  function pin(x,y,r=2){
+   const k=idx(x,y)
+   for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const j=k+dy*NX+dx
+    if(j>=0&&j<N&&Math.abs(j%NX-k%NX)<=r)fixed[j]=1
+   }
+  }
+  for(const s of w.sites)pin(s.x,s.y,3)
+  for(const routes of [w.rivers,w.roads])for(const {points} of routes){
+   for(let j=0;j<points.length;j++){
+    const [x,y]=points[j],[u,v]=points[j-1]||points[j]
+    const n=Math.max(1,Math.ceil(Math.hypot(x-u,y-v)/4))
+    for(let k=1;k<=n;k++)pin(u+(x-u)*k/n,v+(y-v)*k/n)
+   }
+  }
+  // Distance bands start at both sides of saltwater shores. Lakes and their
+  // banks never participate, even if only a thin strip separates them from sea.
+  const band=new Uint8Array(N),order=[]
+  for(let i=0;i<N;i++){
+   if(!interior(i)||id[i]>0||sides.some(d=>id[i+d]>0)){
+    fixed[i]=1;continue
+   }
+   if((w.locks.height&&w.height[i])||(w.locks.forest&&(w.forest[i]||w.clearings?.[i])))fixed[i]=1
+   if(sides.some(d=>w.land[i+d]!==w.land[i])){
+    band[i]=1;order.push(i)
+   }
+  }
+  for(let k=0;k<order.length;k++){
+   const i=order[k]
+   if(band[i]>=12)continue
+   for(const d of sides){
+    const j=i+d
+    if(!band[j]&&!fixed[j]){band[j]=band[i]+1;order.push(j)}
+   }
+  }
+  return {order,band,fixed,id}
+ }
+ function roughen(w,seed,depth,detail,base=survey(w)){
+  const {band,order,fixed}=base,land=w.land.slice()
+  const values=new Float32Array(N),falloff=.32+.0049*detail
+  let average=0,n=0
+  // Fractional Brownian noise. Rotate each octave to avoid grid-aligned bays.
+  for(const i of order){
+   if(fixed[i])continue
+   let x=i%NX/18,y=Math.floor(i/NX)/18,weight=1,value=0
+   for(let j=0;j<4;j++){
+    value+=weight*noise(x,y,(seed+Math.imul(0x9e3779b9,j))|0)
+    weight*=falloff
+    const next=1.6*x-1.2*y
+    y=1.2*x+1.6*y;x=next
+   }
+   values[i]=value
+   if(band[i]===1){average+=value;n++}
+  }
+  average/=n||1
+  const candidates=[]
+  for(const i of order)if(!fixed[i]){
+   const reach=(values[i]-average)*(land[i]?-1:1)*depth*.087
+   if(reach>band[i]-.5)candidates.push(i)
+  }
+  // Near to far. Revisit initially blocked cells as their neighbours move.
+  for(let pass=0;pass<3;pass++){
+   let moved=0
+   for(const i of candidates)if(land[i]===w.land[i]&&movable(land,i)){
+    land[i]^=1;moved++
+   }
+   if(!moved)break
+  }
+  // Remove single-cell spurs left where opposing fronts met.
+  for(const i of candidates)if(land[i]!==w.land[i]&&
+   sides.filter(d=>land[i+d]===land[i]).length===1&&movable(land,i))land[i]^=1
+  const changes=order.filter(i=>land[i]!==w.land[i])
+  return {land,changes}
+ }
+ function terrain(w,result){
+  const {land,changes}=result,out={...w,land,shapeBase:w.shapeBase&&{...w.shapeBase}}
+  for(const key of ['height','forest'])if(!w.locks[key]){
+   out[key]=w[key].slice()
+   if(w.shapeBase?.[key])out.shapeBase[key]=w.shapeBase[key].slice()
+   for(const i of changes){
+    out[key][i]=key==='height'&&land[i] ? .24 : 0
+    if(out.shapeBase?.[key])out.shapeBase[key][i]=out[key][i]
+   }
+  }
+  if(w.clearings&&!w.locks.forest){
+   out.clearings=w.clearings.slice()
+   for(const i of changes)out.clearings[i]=0
+  }
+  return out
+ }
+ let depth=52,detail=55,seed,source,base,draft,chart,compare=false,timer,root
+ function reset(){
+  clearTimeout(timer);timer=null;source=base=draft=chart=null;compare=false
+  redraw()
+ }
+ function show(){
+  clearTimeout(timer);timer=null
+  if(!source||world.locks.land)return
+  const result=roughen(source,seed,depth,detail,base)
+  draft=terrain({...world,land:source.land,height:source.height,forest:source.forest,
+   shapeBase:source.shapeBase,clearings:source.clearings},result)
+  chart??=canvas(2400,1600)
+  renderMap(draft,chart)
+  const before=measure(world.land,base.id),after=measure(draft.land,base.id)
+  function delta(key){
+   const n=before[key]?Math.round(1000*(after[key]/before[key]-1))/10:0
+   return (n>0?'+':'')+n+'%'
+  }
+  const different=draft.land.some((v,i)=>v!==world.land[i])
+  root.querySelector('[data-summary]').textContent=different?
+   'Shore length '+delta('length')+' · Land area '+delta('area'):
+   'No change. Try more depth or a different roll.'
+  root.querySelector('[data-apply]').disabled=!different||compare
+  setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to use this coast in Dice and other tools.')
+  redraw()
+ }
+ function start(reroll){
+  if(world.locks.land||!world.land.some(Boolean))return
+  if(!source){
+   source={...world,locks:{...world.locks}};base=survey(source);seed=world.seed^0x6d28caf1
+  }else if(reroll)seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  compare=false
+  draft=source
+  panel(root)
+ }
+ function commit(){
+  if(!draft||compare||timer||world.locks.land||!draft.land.some((v,i)=>v!==world.land[i]))return false
+  checkpoint()
+  // Preserve project settings and other layers, including edits made in Layers.
+  for(const key of ['land','height','forest','shapeBase','clearings'])if(draft[key])world[key]=draft[key]
+  draft=chart=null;compare=false
+  changed();refresh()
+  return true
+ }
+ function confirmExit(next){
+  if(!draft)return false
+  if(timer)show()
+  if(!draft.land.some((v,i)=>v!==world.land[i]))return false
+  const destination=titles[next][0]
+  sheet('Keep this coastline?',`<p>The coastline is still a preview. Choose which shore to use in ${destination}.</p>
+   ${compare?'<p class="note">Select Keep editing Coast and switch to Preview before applying.</p>':''}
+   <button class="primary" id="accept-shore"  ${compare?'disabled':''}>Apply and open ${destination}</button>
+   <button id="stay-shore">Keep editing Coast</button>
+   <button class="quiet" id="drop-shore">Discard preview and open ${destination}</button>`)
+  $('#stay-shore').onclick=()=>dlg.close()
+  $('#accept-shore').onclick=()=>{if(commit()){dlg.close();choose(next)}}
+  $('#drop-shore').onclick=()=>{reset();dlg.close();choose(next)}
+  return true
+ }
+ function panel(el){
+  root=el
+  const locked=world.locks.land,empty=!world.land.some(Boolean)
+  if(locked||empty){
+   reset()
+   const rice=tools.rice.pending()
+   const note=locked?'Unlock Coastline in Layers to reshape the shore.':rice?'Return to Rice and select Trace coastline first.':'Trace a coastline in Rice or draw land in Draw first.'
+   el.innerHTML=`<p>Add bays, headlands and smaller coves to an existing coast.</p>
+    <p class="stat">${note}</p><button class="primary">${locked?'Open Layers':'Back to Rice'}</button>`
+   el.querySelector('button').onclick=()=>locked?$('#layers').click():choose('rice')
+   setHint(note);return
+  }
+  // Rebuild protection if a lock changed while this panel was open.
+  if(source&&['height','forest'].some(k=>source.locks[k]!==world.locks[k])){
+   source={...world,locks:{...world.locks}};base=survey(source)
+  }
+  const applied=source&&source.land!==world.land
+  el.innerHTML=`<p>${draft?'Compare your coast with the preview. Adjust bay depth and the size of smaller coves.':'Optional. Break up smooth shores with bays and headlands, or go straight to Dice.'}</p>
+   ${tools.rice.pending()?'<p class="note">Untraced rice is excluded. Return to Rice to trace it first.</p>':''}
+   <div class="seg">${['Gentle','Rugged','Wild'].map((v,i)=>'<button data-style="'+i+'">'+v+'</button>').join('')}</div>
+   <label>Bay depth<output>${depth}%</output><input type="range" aria-label="Bay depth" min="1" max="100" value="${depth}"></label>
+   <label>Fine detail<output>${detail}%</output><input type="range" aria-label="Fine detail" min="0" max="100" value="${detail}"></label>
+   <p class="note">Lakes, places and routes stay put. Each reroll starts from the same shore.</p>
+   ${draft?`<hr><div class="seg"><button data-current>Current</button><button data-preview>Preview</button></div>
+    <div class="stat" role="status" data-summary></div>
+    <div class="row"><button data-reroll>${icon('dice')} Reroll</button><button class="quiet" data-cancel>Discard</button></div>
+    <button class="primary" data-apply>Apply coast</button>`:
+    `<button class="primary" data-start>${applied?'Try another coast':'Preview coast'}</button>
+    <button class="quiet" data-skip>${applied?'Continue to Dice':'Skip to Dice'}</button>`}`
+  const q=s=>el.querySelector(s),presets=[[24,23],[52,55],[84,89]]
+  function select(b,on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
+  function sync(){
+   for(const b of el.querySelectorAll('[data-style]')){
+    const [a,c]=presets[b.dataset.style];select(b,depth===a&&detail===c)
+   }
+   if(draft){select(q('[data-current]'),compare);select(q('[data-preview]'),!compare)}
+  }
+  const inputs=el.querySelectorAll('input')
+  function update(){
+   inputs.forEach((e,i)=>{e.value=i?detail:depth;e.previousElementSibling.value=e.value+'%'})
+   compare=false;sync()
+   if(!draft)return
+   q('[data-apply]').disabled=true
+   q('[data-summary]').textContent='Updating coastline…'
+   clearTimeout(timer);timer=setTimeout(show,95)
+  }
+  for(const b of el.querySelectorAll('[data-style]'))b.onclick=()=>{
+   [depth,detail]=presets[b.dataset.style]
+   if(!draft)start(false);else update()
+  }
+  inputs.forEach(e=>e.oninput=()=>{depth=+inputs[0].value;detail=+inputs[1].value;update()})
+  sync()
+  if(!draft){
+   q('[data-start]').onclick=()=>start(applied)
+   q('[data-skip]').onclick=()=>choose('dice')
+   setHint(applied?'Coast applied. Continue to Dice or try a different shoreline.':'Preview a fractal coast or skip to Dice to keep this shoreline.')
+   return
+  }
+  q('[data-current]').onclick=q('[data-preview]').onclick=e=>{
+   compare=e.currentTarget===q('[data-current]');sync()
+   q('[data-apply]').disabled=compare||!!timer||!draft.land.some((v,i)=>v!==world.land[i])
+   setHint(compare?'Showing the current map. Switch to Preview to apply.':'Preview only. Apply to keep this coast.')
+   redraw()
+  }
+  q('[data-reroll]').onclick=()=>start(true)
+  q('[data-cancel]').onclick=()=>{
+   if(!applied)reset()
+   else{clearTimeout(timer);timer=null;draft=chart=null;compare=false}
+   refresh()
+  }
+  q('[data-apply]').onclick=()=>{if(commit())toast('Coast applied. Dice will use the new shoreline.')}
+  show()
+ }
+ function draw(ctx){if(chart&&!compare)ctx.drawImage(chart,0,0,W,H)}
+ return {panel,draw,reset,leave:reset,confirmExit,pending:()=>!!draft,roughen,terrain}
+})()
 
 ;
 // A die is a convex shell, with local face frames for its stamped numerals.
@@ -3845,7 +4109,16 @@ const art = (() => {
     [[62,69,.6],[80,73,1.25],[98,73,.8],[161,73,.71],[177,70,1.03],[190,69,.52]].map(([x,y,s])=>g('translate('+x+' '+y+') scale('+s+')',
      p('M0 1V-29','none',gold,2)+p('M0-38L-6-24L-3-25L-9-15L-5-17L-12-5L0-8L12-5L5-17L9-15L3-25L6-24Z',grad('jade'),gold,1)+
      p('M0-36V-9L10-6L3-17L7-16L2-26L5-25Z',ink,'none')+p('M-2-27L-4-24M-2-21L-6-16M-2-15L-7-10','none',light))).join(''));
-  return {rice,dice,relief,quill,weave,wilds,compose};
+  const coast=scene('coast',grad=>{
+    const shore='M43 61L52 48 64 46 71 35 84 34 91 22 114 16 123 21 113 30 124 33 136 28 154 34 149 42 130 42 124 49 100 46 93 53 108 60 104 68 88 64 76 71 63 64 52 68Z'
+    return p(shore,'none',jade,12)+p(shore,'none',ink,10.5)+p(shore,'none',jade,6)+p(shore,'none',ink,4.5)+
+      p(shore,grad('jade'),light,1.5)+p('M59 57L69 51 78 40 89 39 99 27 111 23M78 60L86 57M116 39L123 38','none',gold)+
+      p('M125 63L134 58 148 60 143 66 131 68ZM156 49L162 46 165 51 158 53Z',grad('jade'),light,1.3)+
+      rep(4,i=>g('translate('+(163+i%2*12)+' '+(59+i*5)+')',p('M0 0Q5-3 10 0T20 0T30 0','none',jade)))+
+      g('translate(173 24) rotate(22)',ellipse(0,0,17,17,grad('lapis'),gold,1.1)+ellipse(0,0,14,14,'none',ochre)+
+       p('M0-22L3-3 15 0 3 3 0 21 -3 3 -15 0 -3-3Z',grad('brass'),light)+p('M0-19V0L3-3ZM0 18V0L-3 3Z',ink,'none')+ellipse(0,0,2,2,ink,gold))
+  })
+  return {rice,coast,dice,relief,quill,weave,wilds,compose};
 })();
 
 ;
@@ -3857,6 +4130,7 @@ const icons={
  partlegend:'M4 6H6M10 6H20M4 12H6M10 12H20M4 18H6M10 18H20',
  compose:'M2 4H22V20H2ZM5 7H13V9H5ZM5 13H10V17H5ZM17 11V17M14 14H20M17 11 18 13 20 14 18 15 17 17 16 15 14 14 16 13Z',
  rice:'M2 11h20q-1 8-10 8T2 11ZM8 21h8M4 8l2-2m2 1 2 1m0-5 2 1m1 4 2-2m2 1 2 1m-2-6 1 1M5 14q1 2 4 2.5',
+ coast:'M2 4L10 3 9 7 15 8 13 12 7 11 5 15 11 17 9 21 2 20M15 4Q17 2 19 4T23 4M15 17Q17 15 19 17T23 17M14 21Q16 19 18 21T22 21M18 10L21 9 22 12 19 13Z',
  dice:'M12 1 22 7V17L12 23 2 17V7ZM12 1 5 15H19ZM5 15l7 8 7-8 3-8-10 2L2 7ZM2 17l3-2-3-8M19 15l3 2',
  relief:'M1 19 8 5l4 7 4-9 7 16ZM6 9l2 3 2-2m3 0 3 2 2-3m-6 3-3 7',
  quill:'M3 22 17 8M6 19C1 8 14 2 22 2c-1 5-2 8-5 11l-5 1 2 2q-2 2-8 3ZM10 15l1-6',
@@ -3870,14 +4144,15 @@ const icons={
 };
 function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="'+icons[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
-const titles={rice:['Rice','Rice pour'],dice:['Dice','Dice drop'],relief:['Relief','Crumpled paper'],weave:['Shape','Shape the realm'],wilds:['Wilds','Regional wilds'],quill:['Draw','Map drawing'],compose:['Layout','Map layout']};
+const titles={rice:['Rice','Rice pour'],coast:['Coast','Fractal coast'],dice:['Dice','Dice drop'],relief:['Relief','Crumpled paper'],weave:['Shape','Shape the realm'],wilds:['Wilds','Regional wilds'],quill:['Draw','Map drawing'],compose:['Layout','Map layout']};
 const nav=$('nav'),stage=$('#stage'),board=$('#board'),overlay=$('#overlay'),pen=overlay.getContext('2d'),dlg=$('dialog');
 nav.innerHTML=Object.entries(titles).map(([k,v],i)=>'<button data-k="'+k+'" title="'+v[1]+' ('+(i+1)+')">'+icon(k)+v[0]+'</button>').join('')+'<button id="help">'+icon('help')+'Guide</button>';
 board.prepend(plate);
 let pointer=null,hand=false,space=false;
 function choose(k){
  if(pointer)return;
- if(k!==active&&active==='relief'&&tools.relief.confirmExit(k))return
+ if(k===active&&k==='coast')return
+ if(k!==active&&tools[active]?.confirmExit?.(k))return
  tools[active]?.leave?.();active=k;
  nav.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('active',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k)});
  $('#art').innerHTML=art[k];$('h1').textContent=titles[k][1];pan(false);refresh();$('aside').scrollTop=0;
@@ -3942,7 +4217,7 @@ document.onkeydown=e=>{
  tools[active].key?.(e);
  if(e.code==='Space'&&!e.target.closest('button,summary,a')){e.preventDefault();space=true;pan(hand)}
  if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y'){e.preventDefault();undoMap(e.shiftKey||e.key.toLowerCase()==='y')}if(e.key.toLowerCase()==='s'){e.preventDefault();saveProject()}return}
- if('1234567'.includes(e.key)&&e.key.length===1)choose(Object.keys(titles)[Number(e.key)-1]);
+ if('12345678'.includes(e.key)&&e.key.length===1)choose(Object.keys(titles)[Number(e.key)-1]);
  if(e.key==='Escape')pan(false);if(e.key==='?')guide();
 };
 document.onkeyup=e=>{if(e.code==='Space'){space=false;pan(hand)}};
@@ -3983,7 +4258,7 @@ $('#project').onclick=()=>{
  sheet('Map project',draftList('Opening another map clears unapplied changes in')+resume+'<label>Map name<input type="text" id="rename" maxlength="60" value="'+esc(world.name)+'"></label><label>Map width in miles<input id="miles" type="number" min="12" max="12000" value="'+world.miles+'"></label><button class="primary" id="confirm">Update project</button><hr><button id="json">Save project file</button><button id="open">Open project file</button><button id="blank">New blank map</button><button id="demo">Open example map</button><p class="note">The editor opens blank. This browser keeps the last two edited maps. Save project files for permanent copies. Opening a map clears any uncommitted previews. Undo restores your previous map.</p><p id="links"></p>');
  if(location.pathname.startsWith('/dnd/'))$('#links').innerHTML='<a href="/dnd/">Back to D&amp;D tools</a>';
  /*PRIVATE_LINKS*/
- $('#confirm').onclick=()=>{if(!$('#miles').reportValidity())return;checkpoint();world.name=$('#rename').value.trim()||'Untitled realm';if(world.furniture.title.auto)world.furniture.title.show=world.name!=='Untitled realm';world.miles=clamp(+$('#miles').value||600,12,12000);changed();if(active==='wilds'||active==='compose')refresh();dlg.close()};
+ $('#confirm').onclick=()=>{if(!$('#miles').reportValidity())return;checkpoint();world.name=$('#rename').value.trim()||'Untitled realm';if(world.furniture.title.auto)world.furniture.title.show=world.name!=='Untitled realm';world.miles=clamp(+$('#miles').value||600,12,12000);changed();if(active==='wilds'||active==='compose'||active==='coast')refresh();dlg.close()};
  $('#rename').onkeydown=e=>{if(e.key==='Enter')$('#confirm').click()};
  dlg.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>replaceMap(()=>world=recent[+b.dataset.resume]));
  $('#blank').onclick=()=>replaceMap(()=>world=blank());
@@ -4003,7 +4278,7 @@ $('#layers').onclick=()=>{
  $('#arrange').onclick=()=>{dlg.close();choose('compose')};
  $('#done').onclick=()=>dlg.close()
 };
-function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>3 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>4 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>5 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Forests mix broadleaf trees, conifers and palms according to local climate and elevation. Trees thin near the alpine zone. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>6 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>7 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–7 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
+function guide(){sheet('Field guide','<p>Start by pouring rice or drawing land. Open the folder beside the title to resume a saved map, load an example or rename your realm.</p><p><b>1 · Rice.</b> Hold and drag to pour. Push grains into place, sweep out channels and trace to add islands or replace the coast.</p><p><b>2 · Coast.</b> Optional. Preview a fractal shoreline. Bay depth controls how far the shore moves. Fine detail breaks long curves into smaller coves. Compare against Current, reroll or apply before rolling dice. Lakes and existing routes are protected.</p><p><b>3 · Dice.</b> Give each kind of die a role. Roll on land, move individual dice and apply the results.</p><p><b>4 · Relief.</b> Crumple a sheet over the land. Choose Crumple paper or Trace rivers. Select a lake on the map or in the list to see its catchment and outlet. Check Closed basin to keep runoff in the lake. Apply keeps the folded elevations for Shape and other tools. Rivers trace automatically over a fold preview. Open lake outlets remain even at zero rainfall. Switch on Topo lines in Relief or Layers to see equal steps of relative elevation. Flat land has no contours.</p><p><b>5 · Shape.</b> Generate terrain, rivers, settlements and roads. To connect existing towns, select only Build trade roads. Roads connect settlements and fortresses on the same landmass. Reroll checked layers to try another version.</p><p><b>6 · Wilds.</b> Optional. Pick the direction wind comes from. Mountains shelter the far side from rain. Forests mix broadleaf trees, conifers and palms according to local climate and elevation. Trees thin near the alpine zone. Wetness shifts the climate and Diversity varies patch sizes and local conditions. Smaller maps tend to share a climate. Inspect habitats on the map. Apply to include them when saving. Wilds adapts as you edit the land.</p><p><b>7 · Draw.</b> Customize the map by hand. Use Terrain to paint forests and mountains, Paths to remove or redraw roads and rivers, and Places to move or rename settlements. In Places, choose a mark and use Vary design to try different buildings. Click Update mark to keep changes to an existing place. After moving a town or fortress, use Rebuild roads only to reconnect generated roads.</p><p><b>8 · Layout.</b> Select a decoration to show it. Drag it into place and use either corner handle to resize. The scale bar snaps to round distances and shows miles per section in Layout. The legend follows visible features.</p><hr><p>Scroll to zoom. Drag with Space held or use the hand to pan. Keys 1–8 select tools. Ctrl or ⌘ Z undoes an applied change and clears drafts. Add Shift to redo.</p><p class="note">A gold dot marks a tool with unapplied changes. Applied work autosaves locally. Save a project file before changing devices. A new map starts with a 600 mile width, adjustable in the project menu.</p>')}
 $('#help').onclick=guide;
 paperTexture();
 world=blank();

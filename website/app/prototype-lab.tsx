@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PatternStage } from "./patterns/pattern-stage";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { artifactPages, artifactHref, type Artifact } from "./data";
@@ -15,8 +16,20 @@ import { RouteArrow } from "./route-arrow";
 
 const OrreryScene = lazy(() => import("./orrery-scene").then((module) => ({ default: module.OrreryScene })));
 
+function openPatterns() {
+  const stage = document.getElementById("pattern-stage");
+  if (stage && !stage.dispatchEvent(new Event("approach", {cancelable:true}))) return;
+  window.location.assign("/patterns/");
+}
+
 function SubjectLinks({ openWorkshop }: { openWorkshop?: () => void }) {
   return <nav className="subject-index" aria-label="Browse subjects">{artifactPages.map((item) => <Link key={item.id} href={artifactHref(item)} onClick={event => {
+    if (item.id === "patterns" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      event.currentTarget.closest("details")?.removeAttribute("open");
+      openPatterns();
+      return;
+    }
     if (item.id !== "workshop" || !openWorkshop || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     event.currentTarget.closest("details")?.removeAttribute("open");
@@ -56,10 +69,10 @@ export function OrreryHome() {
     setQuiet(value);
     try { localStorage.setItem("orrery-workshop-motion", value ? "paused" : "running"); } catch {}
   }
-  return <main className={`site-shell concept-orrery ${quiet ? "quiet-motion" : ""}`}>
+  return <><main className={`site-shell concept-orrery ${quiet ? "quiet-motion" : ""}`}>
     <SiteHeader quiet={quiet} setQuiet={updateMotion} openWorkshop={openWorkshop} />
     <Orrery quiet={quiet} registerForge={registerForge} openWorkshop={openWorkshop} />
-  </main>;
+  </main><PatternStage /></>;
 }
 
 // Reading the query string opts its subtree out of prerendering, so this reader renders nothing
@@ -117,6 +130,7 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
     };
   }, []);
   const chooseWorld = (item: Artifact) => {
+    if (item.id === "patterns") { openPatterns(); return; }
     if (item.id === "origin" || item.id === "workshop") {
       navigateToWorld(item);
       return;
@@ -127,6 +141,7 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   const clearSelection = () => setSelected(null);
   const navigateToWorld = (item: Artifact, destination?: string) => {
     if (departing || cabinetTransition.active) return;
+    if (item.id === "patterns") { openPatterns(); return; }
     if (item.id === "workshop") {
       openWorkshop();
       return;
@@ -157,7 +172,7 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
       <div className="orrery-viewport">
         <OrreryBoundary fallback={<OrreryChart registerCapture={registerForge} registerCabinet={registerCabinet}
           selected={selected} onClear={clearSelection} onNavigate={navigateToWorld} visit={item => {
-            if (item.id === "sky" || item.id === "cocktails" || item.id === "workshop") chooseWorld(item);
+            if (item.id === "patterns" || item.id === "sky" || item.id === "cocktails" || item.id === "workshop") chooseWorld(item);
             else window.location.assign(artifactHref(item));
           }} />}><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
           <OrreryScene

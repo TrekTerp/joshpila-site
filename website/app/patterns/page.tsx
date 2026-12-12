@@ -1,3 +1,4 @@
+import { PatternStage } from "./pattern-stage";
 import { ArtifactPage } from "../prototype-lab";
 import { sectionMetadata } from "../section-metadata";
 
@@ -8,5 +9,6 @@ export const metadata = {
 };
 
 export default function PatternsPage() {
-  return <ArtifactPage id="patterns" />;
+  // Keep the existing catalogue as the accessible no-script fallback.
+  return <PatternStage standalone><ArtifactPage id="patterns" /></PatternStage>;
 }

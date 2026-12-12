@@ -786,14 +786,31 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       ...carriers.map((carrier) => carrier.tick),
       sun,
     ];
+    const patternsIndex = artifacts.findIndex(item => item.id === "patterns");
     const hitFromPointer = (event: PointerEvent) => {
       const bounds = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
       pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      return raycaster.intersectObjects(raycastTargets, false)[0];
+      const direct = raycaster.intersectObjects(raycastTargets, false)[0];
+      // The visible instrument has a minimum size on narrow screens.
+      // Prefer a direct hit on another planet, then the nearest dial over
+      // the fine support rods underneath it.
+      const dial = screenWorlds[patternsIndex];
+      if (dial?.rawRadius && direct?.object !== sun && direct?.object.userData.kind !== "world") {
+        const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+        const distance = Math.hypot(x - dial.x, y - dial.y);
+        const visible = Math.max(5, dial.rawRadius * 1.065);
+        const radius = event.pointerType === "touch" ? 15 : 6;
+        if (distance <= visible || (distance <= radius && !screenWorlds.some(other => other !== dial &&
+          Math.hypot(x - other.x, y - other.y) < distance))) {
+          return {object: worldMeshes[patternsIndex]};
+        }
+      }
+      return direct;
     };
     const selectFromPointer = (event: PointerEvent) => {
+      if (!event.isPrimary || event.button !== 0) return;
       const hit = hitFromPointer(event);
       if (!hit) {
         onClearRef.current();
@@ -816,7 +833,7 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
     renderer.domElement.addEventListener("pointermove", markPointerTarget);
     renderer.domElement.addEventListener("pointerleave", clearPointerTarget);
     const clearFromKeyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !holdingPlanet) onClearRef.current();
+      if (event.key === "Escape" && !holdingPlanet && !document.documentElement.hasAttribute("data-pattern-flight")) onClearRef.current();
     };
     window.addEventListener("keydown", clearFromKeyboard);
 
@@ -944,7 +961,9 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       mount.dataset.minEclipticGap = minimumEclipticGap.toFixed(1);
     };
 
+    let pendingProjection = true;
     const resize = () => {
+      pendingProjection = true;
       const width = mount.clientWidth;
       const height = mount.clientHeight;
       if (!width || !height) return;
@@ -984,11 +1003,13 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       const delta = Math.min(clock.getDelta(), 0.05);
       // The captured planet now belongs to the transition layer. Keep the frozen scene
       // available for cancellation without spending a full WebGL render behind it.
-      if (holdingPlanet || document.hidden || !mount.getClientRects().length) {
+      const patternsHeld = document.documentElement.hasAttribute("data-pattern-flight");
+      if ((patternsHeld && !pendingProjection) || holdingPlanet || document.hidden || !mount.getClientRects().length) {
         animationFrame = requestAnimationFrame(render);
         return;
       }
-      const motionAllowed = !quietRef.current && !reducedMotion.matches;
+      pendingProjection = false;
+      const motionAllowed = !patternsHeld && !quietRef.current && !reducedMotion.matches;
       if (motionAllowed) elapsed += delta;
       const sceneTime = elapsed;
       sunMaterial.uniforms.uTime.value = sceneTime;
@@ -1064,6 +1085,13 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
         screenWorlds[index].y = center.y;
         screenWorlds[index].rawRadius = Math.hypot(edge.x - center.x, edge.y - center.y);
         screenWorlds[index].radius = Math.max(12, screenWorlds[index].rawRadius);
+        if (artifacts[index].id === "patterns") {
+          // Read by the instrument in the same frame, before compositing.
+          const dial = document.getElementById("pattern-stage");
+          if (dial) dial.dispatchEvent(new CustomEvent("projection", {detail:{
+            x:center.x, y:center.y, radius:screenWorlds[index].rawRadius, mount
+          }}));
+        }
         const label = labelRefs.current[index];
         if (label) {
           const visible = center.z >= -1 && center.z <= 1;
@@ -1323,7 +1351,8 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
             onMouseLeave={() => { hoveredRef.current = null; }}
             onFocus={() => { hoveredRef.current = item.id; }}
             onBlur={() => { hoveredRef.current = null; }}
-            aria-pressed={selectedId === item.id}
+            data-pattern-trigger={item.id === "patterns" ? "" : undefined}
+            aria-pressed={item.id === "patterns" ? undefined : selectedId === item.id}
           >
             <strong>{item.short}</strong>
           </button>

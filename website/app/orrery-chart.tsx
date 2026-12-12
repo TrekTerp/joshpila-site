@@ -54,7 +54,8 @@ export function OrreryChart({visit, registerCapture, registerCabinet, selected, 
       <span className="chart-forge" ref={globe}><img ref={far} src="/orrery/forge-surface.webp" alt=""/><img ref={near} hidden src="/orrery/forge-lit.webp" alt=""/></span>
       {artifacts.map((item,i)=><React.Fragment key={item.id}>
         <button className="chart-marker" tabIndex={-1} aria-hidden="true" style={{left:anchors[i][0]+"%",top:anchors[i][1]+"%"}} onClick={()=>visit(item)}/>
-        <button className="chart-label" aria-pressed={item.id === detail?.id} style={{left:anchors[i][2]+"%",top:anchors[i][3]+"%","--accent":item.accent} as React.CSSProperties} onClick={()=>visit(item)}>{item.short}</button>
+        <button className="chart-label" data-pattern-trigger={item.id === "patterns" ? "" : undefined}
+          aria-pressed={item.id === "patterns" ? undefined : item.id === detail?.id} style={{left:anchors[i][2]+"%",top:anchors[i][3]+"%","--accent":item.accent} as React.CSSProperties} onClick={()=>visit(item)}>{item.short}</button>
       </React.Fragment>)}
     </div>
     {detail && <WorldDetail selectedArtifact={detail} onClear={onClear} followLink={(event, item) => {

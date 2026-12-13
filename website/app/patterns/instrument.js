@@ -44,7 +44,7 @@ export function mountInstrument(host, standalone) {
   }
   touchMode(coarse.matches);
   listen(coarse,'change',e=>touchMode(e.matches));
-  const prompts=['What does a secret look like?','Can randomness draw a triangle?','Can every line add up to fifteen?','When does a handful of cells come alive?','How does a current find its path?','Why do four digits keep finding 6174?'];
+  const prompts=['What does a secret look like?','Can randomness draw a triangle?','Can every line add up to fifteen?','When does a handful of cells come alive?','How does a current find its path?','Why do four digits keep finding 6174?','When does a curl become a leaf?'];
   const plate=$('plate').getContext('2d'), gold=$('thread').getContext('2d'), arm=$('arm').getContext('2d');
   const extent=118, pitch=PITCH*SAMPLES;
   const trail=16*SAMPLES, feather=3*SAMPLES, refresh=SAMPLES/12;
@@ -517,7 +517,7 @@ export function mountInstrument(host, standalone) {
 
       caption.style.opacity=smooth(.81,.99,t);
       labs.forEach((a,i)=>{
-        const start=.735+(i%3)*.026;
+        const start=.735+(i<3?i:i-3)*.026;
         const line=smooth(start,start+.116,t);
         a.style.opacity=smooth(0,.19,line);
         a.style.setProperty('--leader',line);

@@ -3,6 +3,12 @@ import "./patterns-room.css";
 
 const exhibits = [
   {
+    id: "paisley-atlas", title: "Paisley Atlas", plate: "paisley", imageSrc: "/patterns/paisley-atlas/plate.webp",
+    imageAlt: "A firebird and curling leaves in a gold, teal and vermilion paisley print.",
+    description: "Follow a curl through seven families of prints. Grow a tree, raise a wave, or weave a dragon into a repeating pattern.",
+    action: "Open Paisley Atlas", href: "/patterns/paisley-atlas/",
+  },
+  {
     id: "cipher-lab", title: "Cipher Lab", plate: "cipher", imageSrc: "/patterns/cipher-lab/plate.svg",
     imageAlt: "An alphabet wheel shifts MEET three places to PHHW.",
     description: "Turn a cipher wheel, trace letters through a zigzag, and watch Alice and Bob agree on a shared number.",

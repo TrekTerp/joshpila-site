@@ -23,6 +23,15 @@ if(!/<body\b[^>]*>/.test(sky))throw Error('SkyWatcher is missing its body elemen
 sky=sky.replace(/<body\b[^>]*>/,match=>match+'<nav aria-label="Site navigation" style="display:flex;gap:24px;padding:10px 18px;background:#0e1521;border-bottom:1px solid #26394d;font-size:12px"><a href="/astronomy/" style="color:#a8d6ff">← Astronomy</a><a href="/?selected=sky" style="color:#a8d6ff">Return to Orrery</a></nav>');
 mkdirSync(path.join(dest,'skywatcher'),{recursive:true});
 writeFileSync(path.join(dest,'skywatcher/index.html'),sky);
+// Preserve the standalone Atlas. Add a way back to the instrument on the site.
+const atlasDir=path.join(dest,'patterns/paisley-atlas');
+const atlas=readFileSync(path.join(root,'website/vendor/paisley-atlas.html'),'utf8');
+const atlasMark='<div class="wordmark">PATTERNS</div>';
+if(!atlas.includes(atlasMark))throw Error('Paisley Atlas header changed');
+mkdirSync(atlasDir,{recursive:true});
+writeFileSync(path.join(atlasDir,'index.html'),atlas
+  .replace('</head>','<link rel="canonical" href="https://www.joshpila.com/patterns/paisley-atlas/"><link rel="icon" href="/icons/patterns.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/patterns-180.png"></head>')
+  .replace(atlasMark,'<a class="wordmark" style="display:block;text-decoration:none" href="/patterns/" aria-label="Back to Patterns">← PATTERNS</a>'));
 // Retain the supplied Life Lab source; add only hosting metadata and return links.
 let life=readFileSync(path.join(root,'website/vendor/conways-life-lab.html'),'utf8');
 life=life.replace('</head>','<link rel="canonical" href="https://www.joshpila.com/patterns/life/"><link rel="icon" href="/icons/patterns.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/patterns-180.png"></head>');

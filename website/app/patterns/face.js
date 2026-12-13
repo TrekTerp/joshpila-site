@@ -49,9 +49,13 @@ h1 .swash{position:absolute;left:17%;bottom:-12%;width:79%;overflow:visible}
 .machine{position:absolute;width:48cqw;aspect-ratio:1;left:26cqw;top:0;border-radius:50%;background:radial-gradient(closest-side,#072d28 0%,#051e1b 85%,transparent 86%);box-shadow:0 13px 23px -8px #000c0d,0 0 0 .09cqw #b48c4c7a,0 0 0 .46cqw #051918,0 0 0 .5cqw #d7ad5f45,0 0 48px 5px #011514b8}
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 nav a{position:absolute;top:var(--y);display:flex;align-items:center;width:var(--w);min-height:44px;height:5cqw;transform:translateY(-50%);font-size:clamp(17px,2.28cqw,45px);white-space:nowrap;letter-spacing:-.017em;line-height:1.05;gap:.85cqw;text-shadow:0 2px 4px #00160e}
-nav a:nth-child(1),nav a:nth-child(4){--y:12.5cqw;--w:26.7cqw}
-nav a:nth-child(2),nav a:nth-child(5){--y:24cqw;--w:23.85cqw}
-nav a:nth-child(3),nav a:nth-child(6){--y:35.5cqw;--w:26.7cqw}
+nav a:nth-child(1){--y:12.5cqw;--w:26.7cqw}
+nav a:nth-child(2){--y:24cqw;--w:23.85cqw}
+nav a:nth-child(3){--y:35.5cqw;--w:26.7cqw}
+nav a:nth-child(4){--y:8.4cqw;--w:30.43cqw}
+nav a:nth-child(5){--y:18.8cqw;--w:24.45cqw}
+nav a:nth-child(6){--y:29.2cqw;--w:24.45cqw}
+nav a:nth-child(7){--y:39.6cqw;--w:30.43cqw}
 nav a:nth-child(-n+3){right:calc(50% + 46.95cqw - var(--w));text-align:right;justify-content:flex-end}
 nav a:nth-child(n+4){left:calc(50% + 46.95cqw - var(--w));flex-direction:row-reverse;justify-content:flex-end}
 nav a:after{content:'';background:linear-gradient(to right,#f0c77740,#c5a061 70%);flex:1;height:1px;pointer-events:none}
@@ -85,8 +89,8 @@ nav a span{opacity:var(--label,1)}
   .board{height:auto;display:flex;align-items:center;flex-direction:column}
   h1{position:relative;left:auto;top:auto;font-size:14cqw;line-height:1;margin-bottom:4cqw}
   h1 svg:first-child{transform:translateY(2.6cqw);width:15.1cqw;margin:0 -4.67cqw -5.9cqw -2cqw}
-  .machine{position:relative;left:auto;width:min(89cqw,max(180px,calc(100svh - 375px)))}
-  nav{display:grid;width:94cqw;grid-template:repeat(3,1fr)/1fr 1fr;grid-auto-flow:column;gap:0 3.6cqw;margin:1.8cqw 0}
+  .machine{position:relative;left:auto;width:min(89cqw,max(180px,calc(100svh - 414px)))}
+  nav{display:grid;width:94cqw;grid-template:repeat(4,1fr)/1fr 1fr;grid-auto-flow:column;gap:0 3.6cqw;margin:1.8cqw 0}
   nav a:nth-child(n){position:static;width:auto;transform:none;height:10cqw;flex-direction:row;border-bottom:1px solid #d8af6038;letter-spacing:-.02em}
   nav a:after,nav a:before{display:none}
   nav .proof{width:6.15cqw;height:6.15cqw}
@@ -95,6 +99,7 @@ nav a span{opacity:var(--label,1)}
   nav a.active .proof{filter:brightness(1.2)}
   nav a:nth-child(n){justify-content:flex-start;padding-left:1.9cqw;font-size:clamp(16px,4.7cqw,30px);gap:1.75cqw}
   nav a:nth-child(-n+3){padding-left:4.5cqw}
+  nav a:nth-child(7){grid-area:4/1/5/3;justify-content:center;padding-left:0}
   .home svg{display:none}
   nav a.active{border-color:#ffd47d;background:linear-gradient(0deg,#d799281c,transparent)}
    .caption{flex-direction:column;gap:4px;padding:1.5cqw 2cqw 0;font-size:clamp(19px,5.3cqw,32px)}
@@ -118,12 +123,16 @@ nav a span{opacity:var(--label,1)}
   h1{font-size:6cqw;top:-.8cqw}
   h1 .swash{display:none}
   h1 svg:first-child{width:7cqw;margin:0 -2cqw -2.75cqw -.5cqw;transform:translateY(1.2cqw)}
-  /* Place each pin on the 113 mm outer rail. The three x offsets are
+  /* Place each pin on the 113 mm outer rail. The x offsets are
      sqrt((113/236)^2 - y^2), corrected for half the pin diameter. */
   nav a:nth-child(n){--pin:calc(var(--dial)*var(--x) - .37cqw);top:calc(50% + var(--dial)*var(--y));font-size:clamp(16px,2.45cqw,24px);min-height:40px;width:calc(47cqw - var(--pin))}
-  nav a:nth-child(1),nav a:nth-child(4){--x:.4395;--y:-.19}
-  nav a:nth-child(2),nav a:nth-child(5){--x:.4762;--y:.05}
-  nav a:nth-child(3),nav a:nth-child(6){--x:.3811;--y:.29}
+  nav a:nth-child(1){--x:.4395;--y:-.19}
+  nav a:nth-child(2){--x:.4762;--y:.05}
+  nav a:nth-child(3){--x:.3811;--y:.29}
+  nav a:nth-child(4){--x:.349;--y:-.328}
+  nav a:nth-child(5){--x:.466;--y:-.109}
+  nav a:nth-child(6){--x:.466;--y:.109}
+  nav a:nth-child(7){--x:.349;--y:.328}
   nav a:nth-child(-n+3){right:calc(50% + var(--pin))}
   nav a:nth-child(n+4){left:calc(50% + var(--pin))}
   .caption{font-size:19px;padding:0 4px}
@@ -135,7 +144,7 @@ nav a span{opacity:var(--label,1)}
   main{padding:2px 0}
   h1{font-size:38px;margin-bottom:8px}
   h1 svg:first-child{width:42px;margin:0 -13px -17px -4px;transform:translateY(7px)}
-  .machine{width:min(78cqw,max(160px,calc(100svh - 335px)))}
+  .machine{width:min(78cqw,max(160px,calc(100svh - 379px)))}
   nav{margin:4px 0 0}
   nav a:nth-child(n){height:44px;font-size:clamp(16px,4.62cqw,20px)}
   .caption{font-size:clamp(17px,5cqw,19px);padding:4px 2px 0;gap:2px}
@@ -196,6 +205,7 @@ export const markup = `
         <a href="/patterns/life/"><span>Conway’s Life</span></a>
         <a href="/patterns/flux-chamber/" class="active" aria-current="true"><span>Flux Chamber</span></a>
         <a href="/patterns/6174/"><span>The Road to 6174</span></a>
+        <a href="/patterns/paisley-atlas/"><span>Paisley Atlas</span></a>
       </nav>
     </section>
     <div class="caption" aria-live="polite"><span id="question">How does a current find its path?</span><a id="enter" href="/patterns/flux-chamber/">Open Flux Chamber</a></div>

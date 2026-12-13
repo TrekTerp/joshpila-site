@@ -25,6 +25,12 @@ function cam(index, t) {
       a=.51+.094*stroke; b=.405-.094*stroke; phi=-5*u+3.24*t;break;
     case 5: // seven folds
       a=.51+.21*stroke; b=.404-.22*stroke; phi=-7*u+1.32*t;break;
+    case 6: { // Five drops. Twist the narrow ends inward as the radius falls.
+      const v=5*u-2.32*t;
+      const r=.525-(.365-.055*stroke)*cos(v);
+      const angle=.82-.51*sin(v)+.012*sin(2*v)-1.32*(r-.60)-.53;
+      return {turn:u-.82,x:R*r*sin(angle),y:-R*r*cos(angle)};
+    }
   }
   const lead=.82;
   return {turn:u-.82, x:R*(a*sin(lead)+b*sin(lead+phi)), y:-R*(a*cos(lead)+b*cos(lead+phi))};

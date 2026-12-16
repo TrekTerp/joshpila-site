@@ -10,6 +10,8 @@ import { BrandMark } from "./brand-mark";
 import { OrreryChart } from "./orrery-chart";
 import { useWorkshopEntrance } from "./workshop-host";
 import type { ForgeDeparture } from "./forge-departure";
+import type { SkySource } from "./sky-camera";
+import { prepareSky } from "./sky-flight";
 import { AstronomyLanding } from "./sky-landing";
 import { OriginArticle, PatternsArticle } from "./content-rooms";
 import { RouteArrow } from "./route-arrow";
@@ -95,6 +97,15 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   const cabinetTransition = useCabinetTransition();
   const [selected, setSelected] = useState<Artifact | null>(null);
   const [departing, setDeparting] = useState(false);
+  const skySource = useRef<SkySource | null>(null);
+  const sky = useRef<ReturnType<typeof prepareSky> | null>(null);
+  const registerSky = useCallback((source: SkySource | null) => { skySource.current = source; }, []);
+  useEffect(() => {
+    if (selected?.id !== "sky") return;
+    const flight = prepareSky(() => skySource.current);
+    sky.current = flight;
+    return () => { sky.current = null; flight.dispose(); };
+  }, [selected?.id]);
   const cabinetCapture = useRef<(() => ForgeDeparture | null) | null>(null);
   const registerCabinet = useCallback((capture: (() => ForgeDeparture | null) | null) => {
     cabinetCapture.current = capture;
@@ -141,6 +152,10 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
   const clearSelection = () => setSelected(null);
   const navigateToWorld = (item: Artifact, destination?: string) => {
     if (departing || cabinetTransition.active) return;
+    if (item.id === "sky" && sky.current) {
+      sky.current.open(quiet);
+      return;
+    }
     if (item.id === "patterns") { openPatterns(); return; }
     if (item.id === "workshop") {
       openWorkshop();
@@ -176,6 +191,7 @@ function Orrery({ quiet, registerForge, openWorkshop }: {
             else window.location.assign(artifactHref(item));
           }} />}><Suspense fallback={<div className="orrery-loading" role="status">Loading Orrery…</div>}>
           <OrreryScene
+            registerSky={registerSky}
             captureWorkshop={registerForge}
             selectedId={selected?.id ?? null}
             quiet={quiet}

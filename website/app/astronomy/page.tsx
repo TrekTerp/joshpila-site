@@ -1,4 +1,4 @@
-import { ArtifactPage } from "../prototype-lab";
+import { AstronomyLanding } from "../sky-landing";
 import { sectionMetadata } from "../section-metadata";
 import { AstronomyRouteBridge } from "../astronomy-route-bridge";
 
@@ -8,5 +8,5 @@ export const metadata = {
 };
 
 export default function AstronomyPage() {
-  return <><AstronomyRouteBridge /><ArtifactPage id="sky" /></>;
+  return <><AstronomyRouteBridge /><AstronomyLanding /></>;
 }

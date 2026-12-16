@@ -8,7 +8,10 @@ import { captureForge, type ForgeDeparture } from "./forge-departure";
 import { createOrreryCursorLight } from "./orrery-cursor-light";
 import { worldTextureUrl } from "./world-textures";
 
+import type { SkySource } from "./sky-camera";
+
 type OrrerySceneProps = {
+  registerSky?: (source: SkySource | null) => void;
   captureWorkshop?: (capture: (() => ForgeDeparture | null) | null) => void;
   selectedId: string | null;
   quiet: boolean;
@@ -334,7 +337,7 @@ function rectangleCoversCircleCenter(
     circle.y > rectangle.top && circle.y < rectangle.top + rectangle.height;
 }
 
-export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onClear, onNavigate, captureCabinet }: OrrerySceneProps) {
+export function OrreryScene({ registerSky, captureWorkshop, selectedId, quiet, onSelect, onClear, onNavigate, captureCabinet }: OrrerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const originRef = useRef<HTMLButtonElement>(null);
@@ -998,6 +1001,10 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
     };
     captureWorkshop?.(worldCapture("workshop"));
     captureCabinet(worldCapture("cocktails"));
+    const sky = worldMeshes[artifacts.findIndex(item => item.id === "sky")];
+    registerSky?.({ renderer, scene, camera, mesh: sky, mount,
+      freeze(held) { holdingPlanet = held; }
+    });
 
     const render = () => {
       const delta = Math.min(clock.getDelta(), 0.05);
@@ -1307,6 +1314,7 @@ export function OrreryScene({ captureWorkshop, selectedId, quiet, onSelect, onCl
       renderer.domElement.removeEventListener("pointerleave", clearPointerTarget);
       window.removeEventListener("keydown", clearFromKeyboard);
       captureWorkshop?.(null);
+      registerSky?.(null);
       captureCabinet(null);
       renderer.dispose();
       starfieldTexture?.dispose();

@@ -25,9 +25,9 @@
       "seed": 102,
       "file": "lattice.webp",
       "encoding": "webp-q90",
-      "bytes": 24216,
-      "pixelsSha256": "0ac9371f44cae80a0271a47f8fe65cde8a16023b8fbf32bee555bd13d373d535",
-      "fileSha256": "4b042b1854f059a1bc8c797c04144e7db1a115eba7abb4a2c319b6d2cbe13092"
+      "bytes": 50306,
+      "pixelsSha256": "70c78f84e3a8761f31511f7381084170703ecbca6d55730a61cf9c42d39a96c3",
+      "fileSha256": "1924ff818d37a8147c25f46ff44a05b470f3ae2af5c01db9c2cbfedf941d99be"
     },
     {
       "style": "archive",

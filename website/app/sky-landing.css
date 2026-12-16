@@ -17,7 +17,6 @@
 }
 .sky-skip:hover,.sky-skip:focus-visible{border-color:#f7d792;background:#13243b}
 html[data-sky-flight]{overflow:hidden;overscroll-behavior:none}
-html[data-sky-flight] #pattern-stage,
 html[data-sky-flight] .orrery-viewport::after,
 html[data-sky-flight] .orrery-scene > :not(canvas),
 html[data-sky-flight] .orrery-intro,

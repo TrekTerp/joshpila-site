@@ -27,7 +27,7 @@ export function mountInstrument(host, standalone) {
   let onDispose;
 
   const $=id=>scope.getElementById(id);
-  let orbitMotion=null, followTip=null;
+  let onOrbit=!standalone, flightMotion=null, followTip=null;
   let previewEnabled=true, hoverReady=true;
   const oldThread=$('old-thread'), stageBoard=scope.querySelector('.board');
   const coarse=matchMedia('(hover: none) and (pointer: coarse)');
@@ -178,7 +178,8 @@ export function mountInstrument(host, standalone) {
   function wake(){if(!pending)pending=requestAnimationFrame(frame)}
   function frame(now){
     pending=0;
-    if(playing && orbitMotion?.(now)){wake();return}
+    if(onOrbit)return;
+    if(playing && flightMotion?.(now)){wake();return}
     const dt=last?Math.min(.12,(now-last)/1000):0;last=now;
     if(transition){
       const p=Math.max(0,Math.min(1,(now-transition.start)/360));
@@ -312,8 +313,8 @@ export function mountInstrument(host, standalone) {
   resize();play(playing);
 
   if (!standalone) {
-    // There is only one plotter. The planet is its mount seen at orbital scale.
-    // Move the existing assembly to the projected coordinate of the Three mesh.
+    // The sunlit Three mesh owns the entire orbit. This close-up is only
+    // composited during the flight and on the Patterns landing page.
     const find=s=>scope.querySelector(s), machine=find('.machine'), world=find('.world'),
       field=find('.field'), shell=document.querySelector('.concept-orrery'),
       html=document.documentElement, mast=find('header'), nameplate=find('h1'),
@@ -321,7 +322,7 @@ export function mountInstrument(host, standalone) {
     const clamp=x=>Math.max(0,Math.min(x,1)), mix=(a,b,t)=>a+(b-a)*t;
     function smooth(lo,hi,v){const u=clamp((v-lo)/(hi-lo)); return u*u*(3-2*u)}
     let progress=0, aim=0, activeFlight=0, then=0, projection, origin, dimensions, priorFocus;
-    let onOrbit=true, orbitPhase=0, orbitStamp=0, siteMotion=false;
+    let siteMotion=false;
     const room=find('.room'), skip=document.createElement('button');
     skip.type='button';skip.className='skip';skip.textContent='Skip flight';skip.hidden=true;
     skip.onclick=()=>settle(aim);scope.appendChild(skip);
@@ -459,20 +460,12 @@ export function mountInstrument(host, standalone) {
       shell.style.transform=oldCamera;
     }
     function locate(){
-      if(projection?.mount.isConnected){
+      if(projection?.mount.isConnected && projection.radius>0){
         const box=projection.mount.getBoundingClientRect();
-        return {x:box.x+projection.x,y:box.y+projection.y,r:Math.max(5,projection.radius*1.065)};
+        return {x:box.x+projection.x,y:box.y+projection.y,r:projection.radius};
       }
       const rect=document.querySelector('.chart-instrument')?.getBoundingClientRect();
       if(rect?.width)return {x:rect.x+.5663*rect.width,y:rect.y+.3336*rect.height,r:Math.max(5,rect.width*.01075)};
-    }
-    function orbit(){
-      if(signal.aborted||!onOrbit)return;
-      const pos=locate();
-      if(pos?.r>0){
-        origin=pos;
-        place(0);
-      }
     }
     function place(t){
       const d=dimensions;
@@ -482,7 +475,12 @@ export function mountInstrument(host, standalone) {
       turnGlobe(tilt,roll);
       // A rigid 69% radius socket turns into view before the globe fills
       // the periphery. Its projected axis and foreshortening share one tilt.
-      const size=mix(origin.r*1.40,d.w,approach*(.34+.66*approach));
+      // Keep both silhouettes registered through the dissolve. Then let
+      // the instrument approach faster than the receding background.
+      const initial=origin.r*1.40;
+      const destination=mix(initial,d.w,approach*(.34+.66*approach));
+      const zoom=1+Math.min(3.8*fly,Math.max(0,destination/initial-1));
+      const size=mix(initial*zoom,destination,smooth(.21,.44,t));
       projectedWidth=size;
       const mountRadius=size/1.40;
       const offset=-mountRadius*.69*sin(tilt);
@@ -499,17 +497,19 @@ export function mountInstrument(host, standalone) {
       const factor=radius/460*1080/960;
       world.style.transform='translate3d('+(x-480*factor)+'px,'+(y-480*factor)+'px,0) scale('+factor+')';
       world.style.visibility=t>=.87?'hidden':'visible';
-      if(!t&&onOrbit)return;
+      // Fade the cards away before revealing any part of the instrument.
+      // The same overlap runs in reverse on the way home.
+      const reveal=smooth(.085,.21,t);
+      host.style.setProperty('--reveal',reveal);
       const flatten=smooth(.57,.851,t);
       world.style.opacity=1-flatten;
       machine.style.setProperty('--glass',1-smooth(.18,.73,t));
       field.style.opacity=smooth(.16,.64,t);
       paper.style.opacity=smooth(.51,.86,t);
       shell.style.opacity=1-.87*smooth(.125,.55,t);
-      const zoom=1+Math.min(3.8*fly,Math.max(0,radius/origin.r-1)*.64);
       const tx=x-d.left-(origin.x-d.left)*zoom,ty=y-d.top-(origin.y-d.top)*zoom;
       shell.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+zoom+')';
-      html.style.setProperty('--chrome',1-smooth(0,.155,t));
+      html.style.setProperty('--chrome',1-smooth(0,.085,t));
       const lettering=smooth(.68,.90,t);
       nameplate.style.opacity=lettering;
       nameplate.style.transform='translateY('+((1-lettering)*10)+'px)';
@@ -553,7 +553,6 @@ export function mountInstrument(host, standalone) {
         shell.style.transform='';
         shell.inert=false;
         onOrbit=true;
-        orbitPhase=(step/SAMPLES)%1;
         host.inert=true;host.setAttribute('aria-hidden','true');
         document.title='Josh Pila · Orrery';
         if(priorFocus?.isConnected)requestAnimationFrame(()=>{
@@ -561,7 +560,7 @@ export function mountInstrument(host, standalone) {
           const focus=priorFocus.closest('details:not([open])')?.querySelector('summary') || priorFocus;
           focus.focus({preventScroll:true});
         });
-        orbit();syncMotion();
+        syncMotion();
       }
     }
     function tick(time){
@@ -592,7 +591,7 @@ export function mountInstrument(host, standalone) {
         onOrbit=false;
         // An idle planet has no drawing clock. Begin a fresh inscription
         // only on a new visit, never on a mid-flight reversal.
-        if(playing)restartAt(0);
+        if(playing){restartAt(0);last=0;wake()}
         else if(step<SAMPLES)restartAt(trail);
       }
       aim=target;then=performance.now();
@@ -626,10 +625,9 @@ export function mountInstrument(host, standalone) {
       projection=e.detail;
       // A held camera emits another projection only when it has been refit.
       if(activeFlight&&!onOrbit)resituate();
-      else orbit();
     });
     listen(host,'approach',e=>{e.preventDefault();open()});
-    listen(document,'visibilitychange',()=>{then=0;orbitStamp=0});
+    listen(document,'visibilitychange',()=>{then=0});
     listen(window,'popstate',followHistory);
     listen(window,'hashchange',followHistory);
     listen(window,'keydown',e=>{
@@ -650,24 +648,16 @@ export function mountInstrument(host, standalone) {
     watch(new MutationObserver(syncMotion),shell,{attributes:true,attributeFilter:['class']});
     listen(media,'change',syncMotion);
     function resituate(){
-      if(!onOrbit&&progress===1&&!activeFlight)return;
-      measure();
-      if(onOrbit)orbit();else place(progress);
+      if(onOrbit || (progress===1&&!activeFlight))return;
+      measure();place(progress);
     }
     listen(window,'resize',resituate);
-    listen(window,'scroll',orbit,{passive:true});
     watch(new ResizeObserver(resituate),find('.board'));
     measure();
     // Hydration may restore a persisted motion setting after this script runs.
     siteMotion=shell.classList.contains('quiet-motion')||quietChoice;
-    orbit();
-    const chartWatcher=new MutationObserver(()=>{
-      if(document.querySelector('.chart-instrument')){orbit();chartWatcher.disconnect()}
-    });
-    if(!document.querySelector('.chart-instrument'))watch(chartWatcher,shell,{childList:true,subtree:true});
     onDispose = () => {
       cancelAnimationFrame(activeFlight);
-      chartWatcher.disconnect();
       if (html.hasAttribute('data-pattern-flight')) {
         delete html.dataset.patternFlight;
         html.style.removeProperty('--chrome');
@@ -676,19 +666,10 @@ export function mountInstrument(host, standalone) {
       }
     };
     if(location.hash==='#patterns'){aim=1;onOrbit=false;origin={x:dimensions.x,y:dimensions.y,r:15};shell.inert=true;settle(1)}
-    // The small orbital highlight moves independently of the thread.
     // During arrival, tie the first turn to the camera so waiting on
     // the Orrery, a slow frame or a background tab cannot use them up.
-    orbitMotion=now=>{
+    flightMotion=now=>{
       if(transition)return false;
-      if(onOrbit){
-        if(now-orbitStamp<44)return true;
-        const dt=last?Math.min(.18,(now-last)/1000):0;
-        orbitStamp=last=now;
-        orbitPhase=(orbitPhase+dt*.087)%1;
-        followTip(cam(chosen,orbitPhase/PITCH));
-        return true;
-      }
       if(activeFlight && aim && step<SAMPLES){
         const t=progress;
         // Ease out while the dial is still small. At landing the derivative

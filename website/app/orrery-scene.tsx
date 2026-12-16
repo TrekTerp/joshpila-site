@@ -47,7 +47,7 @@ type SurfaceResponse = {
 const surfaceResponses: Record<WorldStyle, SurfaceResponse> = {
   ocean: { emissive: "#26333d", restingGlow: 0.24, selectedGlow: 0.46, recededGlow: 0.14, roughness: 0.66, metalness: 0.02, bumpScale: 0 },
   atlas: { emissive: "#26333d", restingGlow: 0.24, selectedGlow: 0.46, recededGlow: 0.14, roughness: 0.66, metalness: 0.02, bumpScale: 0 },
-  lattice: { emissive: "#7bbbc2", restingGlow: 0.42, selectedGlow: 0.66, recededGlow: 0.22, roughness: 0.5, metalness: 0.12, bumpScale: 0.08 },
+  lattice: { emissive: "#26333d", restingGlow: 0.24, selectedGlow: 0.46, recededGlow: 0.14, roughness: 0.56, metalness: 0.12, bumpScale: 0.025 },
   archive: { emissive: "#9a8566", restingGlow: 0.34, selectedGlow: 0.56, recededGlow: 0.19, roughness: 0.78, metalness: 0.01, bumpScale: 0.045 },
   gas: { emissive: "#26333d", restingGlow: 0.24, selectedGlow: 0.46, recededGlow: 0.14, roughness: 0.8, metalness: 0.02, bumpScale: 0 },
   forge: { emissive: "#a85991", restingGlow: 0.43, selectedGlow: 0.68, recededGlow: 0.23, roughness: 0.58, metalness: 0.05, bumpScale: 0.07 },
@@ -796,14 +796,14 @@ export function OrreryScene({ registerSky, captureWorkshop, selectedId, quiet, o
       pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const direct = raycaster.intersectObjects(raycastTargets, false)[0];
-      // The visible instrument has a minimum size on narrow screens.
+      // Keep a minimum hit area on narrow screens.
       // Prefer a direct hit on another planet, then the nearest dial over
       // the fine support rods underneath it.
       const dial = screenWorlds[patternsIndex];
       if (dial?.rawRadius && direct?.object !== sun && direct?.object.userData.kind !== "world") {
         const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
         const distance = Math.hypot(x - dial.x, y - dial.y);
-        const visible = Math.max(5, dial.rawRadius * 1.065);
+        const visible = dial.rawRadius;
         const radius = event.pointerType === "touch" ? 15 : 6;
         if (distance <= visible || (distance <= radius && !screenWorlds.some(other => other !== dial &&
           Math.hypot(x - other.x, y - other.y) < distance))) {

@@ -4,10 +4,10 @@ export const fontFaces = `
 @font-face{font-family:Book;src:url(/patterns/CormorantGaramond_400Regular_Italic.woff) format("woff");font-style:italic;font-display:swap}
 `;
 export const orreryStyle = `
-#pattern-stage {position:fixed;inset:0;display:block;z-index:8;pointer-events:none;overflow:hidden;isolation:isolate}
+#pattern-stage {position:fixed;inset:0;display:block;opacity:0;transition-property:none;pointer-events:none;overflow:hidden;isolation:isolate}
 html[data-pattern-flight] {overflow:hidden}
 html[data-pattern-flight],html[data-pattern-flight] body{background:#02050a!important}
-html[data-pattern-flight] #pattern-stage{z-index:1350;pointer-events:auto}
+html[data-pattern-flight] #pattern-stage{z-index:1350;opacity:var(--reveal,0);pointer-events:auto}
 html[data-pattern-flight=landed] #pattern-stage{overflow-y:auto;overscroll-behavior:contain}
 html[data-pattern-flight] .concept-orrery{will-change:transform;transform-origin:0 0;pointer-events:none}
 html[data-pattern-flight] :is(.orrery-world-labels,.orrery-detail-leader,.orrery-world-detail,.orrery-origin,.orrery-ecliptic-index,.chart-label,.chart-instrument svg,.orrery-intro,.orrery-header){opacity:var(--chrome,0)!important;transition:none!important}

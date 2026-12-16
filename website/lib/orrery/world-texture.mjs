@@ -75,7 +75,7 @@ export function renderWorldTexturePixels(style, seed) {
   const palettes = {
     ocean: [new THREE.Color("#061827"), new THREE.Color("#17627a"), new THREE.Color("#a8d7c5")],
     atlas: [new THREE.Color("#152a2b"), new THREE.Color("#8a5132"), new THREE.Color("#d7b375")],
-    lattice: [new THREE.Color("#0b2732"), new THREE.Color("#3e7d8a"), new THREE.Color("#d2eeea")],
+    lattice: [new THREE.Color("#0d3d3b"), new THREE.Color("#49a597"), new THREE.Color("#ffdf93")],
     archive: [new THREE.Color("#17191a"), new THREE.Color("#746b59"), new THREE.Color("#e0d0ad")],
     gas: [new THREE.Color("#3a1724"), new THREE.Color("#ae4d4f"), new THREE.Color("#f2bb78")],
     forge: [new THREE.Color("#25182c"), new THREE.Color("#784b70"), new THREE.Color("#efa0d1")],
@@ -96,11 +96,21 @@ export function renderWorldTexturePixels(style, seed) {
         const storm = Math.exp(-(stormX * stormX * 850 + (v - 0.57) ** 2 * 230));
         value = 0.48 + bands + broad * 0.24 + storm * 0.32;
       } else if (style === "lattice") {
-        const longitude = Math.pow(Math.abs(Math.cos(u * Math.PI * 18)), 24);
-        const latitude = Math.pow(Math.abs(Math.cos(v * Math.PI * 12)), 26);
-        const diagonal = Math.pow(Math.abs(Math.cos((u * 8 + v * 5) * Math.PI)), 30);
-        const node = Math.pow(longitude * latitude, 0.55);
-        value = Math.max(value * 0.6, longitude * 0.82, latitude * 0.72, diagonal * 0.5, node);
+        // The same three braided brass bands as the close-up globe, drawn
+        // in surface coordinates. Leave all highlights and shadows to the Sun.
+        const lon = u * 2 * Math.PI;
+        const phi = lat * Math.PI / 2;
+        const band = Math.min(phi, Math.abs(phi - 0.8));
+        const braid = Math.abs(Math.sin(12 * lon)) * 0.095;
+        const line = (d, width) => Math.exp(-((d / width) ** 2));
+        const brass = Math.max(line(band - 0.14, 0.021), line(band - braid, 0.019));
+        const meridian = Math.pow(Math.abs(Math.cos(12 * lon)), 48);
+        const parallel = Math.pow(Math.abs(Math.cos(12 * phi)), 46);
+        // The polar rail and its divisions remain visible at orbital scale.
+        const rail = line(phi - 1.18, 0.034);
+        const ticks = meridian * line(phi - 1.29, 0.062);
+        value = Math.max(value * 0.76, 0.56 * Math.max(meridian, parallel),
+          brass, rail, ticks, line(phi - 1.48, 0.037));
       } else if (style === "archive") {
         const folioBands = Math.pow(Math.abs(Math.sin(v * Math.PI * 7 + broad * 2.2)), 13);
         const baselines = Math.pow(Math.abs(Math.cos((v + detail * 0.012) * Math.PI * 31)), 34);
